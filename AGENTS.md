@@ -1,0 +1,47 @@
+# AGENTS.md
+
+## Project
+
+Guest Onboarding: a mobile-first, multi-property guest guide with an AI assistant. The source of truth is `docs/final-brp.md`.
+
+## Stack decisions
+
+- Next.js (App Router, TypeScript, Tailwind, shadcn/ui, next-intl, PWA) on Vercel
+- Supabase: Postgres + RLS, Auth (admins only), Storage, pgvector, Realtime, Vault
+- Inngest (background jobs), OpenAI (chat, embeddings, vision, web_search), Mux (video), Twilio (WhatsApp/SMS), Upstash (rate limiting), Sentry
+
+## Conventions
+
+- Domain modules live under `/modules/<domain>/` (schema.ts, repo.ts, service.ts, actions.ts, ui/).
+- Guests never access the DB directly. Guest routes validate the stay-session cookie server-side.
+- Every property-scoped table has RLS keyed on `properties.owner_id = auth.uid()`.
+
+## Commands
+
+Requires Node 24 (`.nvmrc`) and pnpm via corepack (`corepack prepare pnpm@10.34.9 --activate` or `npm i -g pnpm`).
+Copy `.env.example` to `.env.local` and fill in the required values, or set `SKIP_ENV_VALIDATION=1` to build without them.
+
+- install: `pnpm install`
+- dev: `pnpm dev`
+- build: `pnpm build`
+- lint/typecheck: `pnpm lint && pnpm typecheck`
+- format check: `pnpm format:check` (fix with `pnpm format`)
+- tests: `pnpm test` (Vitest), `pnpm test:e2e` (Playwright); `supabase test db` (pgTAP) arrives with #4
+
+## Workflow
+
+- Backlog: GitHub issues in `avelarder/guestor`, grouped by milestones M0–M5.
+- Run `/analyze-design <issue>` to refine an issue with the user. It adds `ready_for_implementation`
+  once the issue meets the Definition of Ready.
+- Run `/start-implementation <issue>` to implement an issue. It only proceeds when the issue
+  has the `ready_for_implementation` label; otherwise the issue needs analysis/design first.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
