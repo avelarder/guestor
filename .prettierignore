@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+.next
+docs/
+final-brp.md
+AgentX-plan.md
+AgentY-plan.md
+playwright-report
+test-results
