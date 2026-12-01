@@ -27,7 +27,7 @@ Local env values, Upstash/Vercel variable-name mapping and Vercel settings (Node
 - build: `pnpm build`
 - lint/typecheck: `pnpm lint && pnpm typecheck`
 - format check: `pnpm format:check` (fix with `pnpm format`)
-- tests: `pnpm test` (Vitest), `pnpm test:e2e` (Playwright); `supabase test db` (pgTAP) arrives with #4
+- tests: `pnpm test` (Vitest), `pnpm test:e2e` (Playwright), `pnpm db:test` (pgTAP)
 - local DB (requires Docker Desktop): `pnpm db:start`, `pnpm db:stop`, `pnpm db:reset`,
   `pnpm db:types` (regenerates `lib/supabase/database.types.ts`; commit the result)
 

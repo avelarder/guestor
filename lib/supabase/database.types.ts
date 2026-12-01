@@ -7,10 +7,30 @@ export type Json =
   | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "16.6";
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json;
+          operationName?: string;
+          query?: string;
+          variables?: Json;
+        };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
   };
   public: {
     Tables: {
@@ -186,11 +206,11 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "feedback_section_id_fkey";
-            columns: ["section_id"];
+            foreignKeyName: "feedback_section_id_property_id_fkey";
+            columns: ["section_id", "property_id"];
             isOneToOne: false;
             referencedRelation: "sections";
-            referencedColumns: ["id"];
+            referencedColumns: ["id", "property_id"];
           },
           {
             foreignKeyName: "feedback_stay_id_property_id_fkey";
@@ -408,11 +428,11 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "knowledge_items_section_id_fkey";
-            columns: ["section_id"];
+            foreignKeyName: "knowledge_items_section_id_property_id_fkey";
+            columns: ["section_id", "property_id"];
             isOneToOne: false;
             referencedRelation: "sections";
-            referencedColumns: ["id"];
+            referencedColumns: ["id", "property_id"];
           },
         ];
       };
@@ -478,11 +498,11 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "media_assets_section_id_fkey";
-            columns: ["section_id"];
+            foreignKeyName: "media_assets_section_id_property_id_fkey";
+            columns: ["section_id", "property_id"];
             isOneToOne: false;
             referencedRelation: "sections";
-            referencedColumns: ["id"];
+            referencedColumns: ["id", "property_id"];
           },
         ];
       };
@@ -659,11 +679,11 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "properties_cover_media_id_fkey";
-            columns: ["cover_media_id"];
+            foreignKeyName: "properties_cover_media_id_id_fkey";
+            columns: ["cover_media_id", "id"];
             isOneToOne: false;
             referencedRelation: "media_assets";
-            referencedColumns: ["id"];
+            referencedColumns: ["id", "property_id"];
           },
           {
             foreignKeyName: "properties_owner_id_fkey";
@@ -786,6 +806,7 @@ export type Database = {
           id: string;
           is_override: boolean;
           locale: Database["public"]["Enums"]["app_locale"];
+          property_id: string;
           source_hash: string;
           updated_at: string;
         };
@@ -799,6 +820,7 @@ export type Database = {
           id?: string;
           is_override?: boolean;
           locale: Database["public"]["Enums"]["app_locale"];
+          property_id: string;
           source_hash: string;
           updated_at?: string;
         };
@@ -811,10 +833,19 @@ export type Database = {
           id?: string;
           is_override?: boolean;
           locale?: Database["public"]["Enums"]["app_locale"];
+          property_id?: string;
           source_hash?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "translations_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       unanswered_questions: {
         Row: {
@@ -860,11 +891,11 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "unanswered_questions_resolved_item_id_fkey";
-            columns: ["resolved_item_id"];
+            foreignKeyName: "unanswered_questions_resolved_item_id_property_id_fkey";
+            columns: ["resolved_item_id", "property_id"];
             isOneToOne: false;
             referencedRelation: "knowledge_items";
-            referencedColumns: ["id"];
+            referencedColumns: ["id", "property_id"];
           },
           {
             foreignKeyName: "unanswered_questions_stay_id_property_id_fkey";
@@ -880,10 +911,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      set_updated_at: {
-        Args: Record<PropertyKey, never>;
-        Returns: unknown;
-      };
+      [_ in never]: never;
     };
     Enums: {
       app_locale: "en" | "es" | "fr" | "de" | "pt" | "it";
@@ -1041,6 +1069,9 @@ export type CompositeTypes<
     : never;
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       app_locale: ["en", "es", "fr", "de", "pt", "it"],

@@ -36,9 +36,16 @@ result:
 pnpm db:types
 ```
 
-> RLS is not enabled until issue #4 lands, so the tables are reachable with the
-> anon key. Do **not** push these migrations to a hosted Supabase project
-> before #4 (RLS) and #5 (CI) are done.
+Run the pgTAP database tests (RLS, tenant isolation, constraints) with:
+
+```bash
+pnpm db:test
+```
+
+RLS is enabled on every `public` table, keyed on `properties.owner_id`. The
+`authenticated` role gets least-privilege grants per the matrix in issue #4;
+`anon` gets nothing — guests only ever reach the DB through server code using
+the service role.
 
 To create a hosted project later: create it at
 [supabase.com/dashboard](https://supabase.com/dashboard), then
