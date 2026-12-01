@@ -25,6 +25,11 @@ describe("parseEnv", () => {
     expect(() => parseEnv(rest)).toThrowError(/STAY_CODE_PEPPER/);
   });
 
+  it("accepts and returns NEXT_PUBLIC_SENTRY_DEBUG", () => {
+    const env = parseEnv({ ...validEnv, NEXT_PUBLIC_SENTRY_DEBUG: "1" });
+    expect(env.NEXT_PUBLIC_SENTRY_DEBUG).toBe("1");
+  });
+
   it("allows optional vars to be absent", () => {
     const env = parseEnv(validEnv);
     expect(env.OPENAI_API_KEY).toBeUndefined();

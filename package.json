@@ -17,13 +17,14 @@
     "db:test": "supabase test db",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test --pass-with-no-tests"
+    "test:e2e": "playwright test"
   },
   "engines": {
     "node": ">=24 <25"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@sentry/nextjs": "11.17.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
     "@upstash/ratelimit": "2.2.3",

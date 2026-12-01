@@ -47,11 +47,12 @@ RLS is enabled on every `public` table, keyed on `properties.owner_id`. The
 `anon` gets nothing — guests only ever reach the DB through server code using
 the service role.
 
-To create a hosted project later: create it at
+To create a hosted project: create it at
 [supabase.com/dashboard](https://supabase.com/dashboard), then
 `pnpm exec supabase login` and
-`pnpm exec supabase link --project-ref <ref>`. Migrations are pushed by CI in
-#5, not manually.
+`pnpm exec supabase link --project-ref <ref>`. Migrations are pushed to the
+hosted project by the `migrate` job of the `db` CI workflow (pushes to `main`
+only, after the pgTAP tests pass, without seed data) — do not push manually.
 
 Stop the local stack with `pnpm db:stop`.
 
@@ -79,22 +80,59 @@ Studio `http://127.0.0.1:54323`, email inbox `http://127.0.0.1:54324`.
 
 ## Deploying to Vercel
 
-1. Import `avelarder/guestor` at vercel.com/new. Next.js and pnpm are detected
-   automatically; keep the default build/install commands.
+1. Import `avelarder/guestor` at vercel.com/new and connect the repository
+   through the Vercel Git integration. Next.js and pnpm are detected
+   automatically; keep the default build/install commands. Every pull request
+   then gets a preview deployment URL automatically — there is no deploy
+   workflow in this repo and no `VERCEL_TOKEN` to manage.
 2. Settings → Build and Deployment → Node.js Version: **24.x**. Optionally set
    `ENABLE_EXPERIMENTAL_COREPACK=1` so the pinned `packageManager` pnpm version
    is used.
-3. Set environment variables **before** the first deploy, or the build fails:
-   - Until #4 (RLS) and #5 (CI) land, deploy as a shell with
-     `SKIP_ENV_VALIDATION=1` (data-backed features will not work).
-   - With real services, set every variable from the table above with hosted
-     values (`NEXT_PUBLIC_APP_URL=https://<project>.vercel.app`, distinct
-     secrets per environment). The Vercel Upstash integration may inject
-     `KV_REST_API_URL` / `KV_REST_API_TOKEN`; the app reads
-     `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`, so add those with
-     the same values. Verify the Supabase integration's variable names too.
+3. Set environment variables **before** the first deploy, or the build fails
+   (`lib/env.ts` runs full validation — do not set `SKIP_ENV_VALIDATION` on
+   Vercel):
+   - Use **one hosted Supabase project** for both the Production and Preview
+     environments. Set every variable from the table above with hosted values
+     (`NEXT_PUBLIC_APP_URL=https://<project>.vercel.app` for Production).
+     `GUEST_SESSION_SECRET` and `STAY_CODE_PEPPER` must be distinct per
+     environment — generate separate random values for Production and Preview.
+   - The Vercel Upstash integration may inject `KV_REST_API_URL` /
+     `KV_REST_API_TOKEN`; the app reads `UPSTASH_REDIS_REST_URL` /
+     `UPSTASH_REDIS_REST_TOKEN`, so add those with the same values. Verify the
+     Supabase integration's variable names too.
    - In Supabase → Authentication → URL Configuration, set the Site URL to the
      Vercel URL and add the preview pattern
      (`https://*-<team>.vercel.app/**`) to the redirect URLs.
+   - Sentry: set `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`,
+     `SENTRY_ORG` and `SENTRY_PROJECT` on both Production and Preview
+     (`SENTRY_AUTH_TOKEN` enables source-map upload at build time; without it
+     the build still works and simply skips uploading). Set
+     `NEXT_PUBLIC_SENTRY_DEBUG=1` on Preview only — it enables the test
+     triggers `GET /api/debug/sentry` (server error) and `/debug/sentry`
+     (client error button), which are 404 everywhere else. Sent events carry
+     `environment: preview` on previews.
 4. Redeploy after changing `NEXT_PUBLIC_*` variables; they are inlined at build
    time.
+
+## CI
+
+GitHub Actions runs two workflows:
+
+- `ci` (`.github/workflows/ci.yml`) on every pull request and push to `main`:
+  jobs `lint` (`pnpm lint`, `pnpm typecheck`, `pnpm format:check`), `unit`
+  (`pnpm test`) and `e2e` (`pnpm test:e2e` on the mobile Playwright projects;
+  the HTML report is uploaded as an artifact on failure).
+- `db` (`.github/workflows/db.yml`) on the same events: job `pgtap` runs the
+  pgTAP database tests against a local Supabase stack. On pushes to `main`
+  only, job `migrate` then links the hosted Supabase project and runs
+  `supabase db push` (no seed data) after `pgtap` passes.
+
+For branch protection, mark these status checks as required exactly as GitHub
+displays them: `lint`, `unit`, `e2e`, `pgtap`. `migrate` is not a required
+check — it does not run on pull requests.
+
+The `migrate` job targets the GitHub `production` **environment**, where the
+owner must create these secrets: `SUPABASE_ACCESS_TOKEN` (personal access
+token), `SUPABASE_DB_PASSWORD` (hosted project database password) and
+`SUPABASE_PROJECT_REF`. Branch protection itself is enabled by the owner in
+the repository settings.
