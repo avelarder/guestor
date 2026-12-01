@@ -28,3 +28,33 @@ jobs:
       - run: pnpm exec supabase db lint
 
       - run: pnpm db:test
+
+  migrate:
+    needs: pgtap
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production
+    concurrency:
+      group: supabase-migrate
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec supabase link --project-ref "$SUPABASE_PROJECT_REF" --yes
+
+      - run: >-
+          pnpm exec supabase db push --remote
+          --password "$SUPABASE_DB_PASSWORD" --yes
