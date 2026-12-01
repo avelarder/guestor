@@ -20,6 +20,7 @@ Guest Onboarding: a mobile-first, multi-property guest guide with an AI assistan
 
 Requires Node 24 (`.nvmrc`) and pnpm via corepack (`corepack prepare pnpm@10.34.9 --activate` or `npm i -g pnpm`).
 Copy `.env.example` to `.env.local` and fill in the required values, or set `SKIP_ENV_VALIDATION=1` to build without them.
+Local env values, Upstash/Vercel variable-name mapping and Vercel settings (Node 24.x) are documented in `README.md` ("Local environment", "Deploying to Vercel").
 
 - install: `pnpm install`
 - dev: `pnpm dev`
