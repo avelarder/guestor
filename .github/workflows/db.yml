@@ -1,0 +1,30 @@
+name: db
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pgtap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start local Supabase
+        run: >-
+          pnpm exec supabase start
+          -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,realtime,storage-api,supavisor
+
+      - run: pnpm exec supabase db lint
+
+      - run: pnpm db:test
