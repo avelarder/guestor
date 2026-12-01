@@ -27,6 +27,8 @@ Copy `.env.example` to `.env.local` and fill in the required values, or set `SKI
 - lint/typecheck: `pnpm lint && pnpm typecheck`
 - format check: `pnpm format:check` (fix with `pnpm format`)
 - tests: `pnpm test` (Vitest), `pnpm test:e2e` (Playwright); `supabase test db` (pgTAP) arrives with #4
+- local DB (requires Docker Desktop): `pnpm db:start`, `pnpm db:stop`, `pnpm db:reset`,
+  `pnpm db:types` (regenerates `lib/supabase/database.types.ts`; commit the result)
 
 ## Workflow
 
