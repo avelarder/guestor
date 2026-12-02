@@ -1,0 +1,19 @@
+{
+  "common": {
+    "appName": "Guest Onboarding",
+    "description": "Tu guía digital para una estancia sin complicaciones"
+  },
+  "home": {
+    "title": "Guía del huésped",
+    "getStarted": "Comenzar"
+  },
+  "admin": {
+    "title": "Administración"
+  },
+  "guest": {
+    "subtitle": "Bienvenido a tu estancia"
+  },
+  "languageSwitcher": {
+    "label": "Idioma"
+  }
+}

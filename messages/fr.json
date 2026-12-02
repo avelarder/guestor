@@ -1,0 +1,19 @@
+{
+  "common": {
+    "appName": "Guest Onboarding",
+    "description": "Votre guide numérique pour un séjour en toute sérénité"
+  },
+  "home": {
+    "title": "Guide du voyageur",
+    "getStarted": "Commencer"
+  },
+  "admin": {
+    "title": "Administration"
+  },
+  "guest": {
+    "subtitle": "Bienvenue dans votre séjour"
+  },
+  "languageSwitcher": {
+    "label": "Langue"
+  }
+}
