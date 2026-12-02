@@ -15,5 +15,38 @@
   },
   "languageSwitcher": {
     "label": "Sprache"
+  },
+  "auth": {
+    "title": "Anmelden",
+    "subtitle": "Melden Sie sich an, um Ihre Unterkünfte zu verwalten.",
+    "emailLabel": "E-Mail-Adresse",
+    "sendMagicLink": "Anmeldelink per E-Mail senden",
+    "checkEmailTitle": "Prüfen Sie Ihr Postfach",
+    "checkEmailBody": "Wir haben Ihnen einen Anmeldelink geschickt. Öffnen Sie ihn auf diesem Gerät.",
+    "or": "oder",
+    "continueWithGoogle": "Mit Google fortfahren",
+    "signOut": "Abmelden",
+    "adminArea": "Verwaltung",
+    "errorLinkInvalid": "Dieser Anmeldelink ist ungültig oder abgelaufen. Fordern Sie einen neuen an.",
+    "errorAccountDisabled": "Ihr Konto ist deaktiviert. Kontaktieren Sie den Support.",
+    "errorEmailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
+    "errorMagicLinkFailed": "Der Anmeldelink konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    "errorOauthFailed": "Die Google-Anmeldung konnte nicht gestartet werden. Bitte versuchen Sie es erneut."
+  },
+  "adminProfile": {
+    "title": "Ihr Profil",
+    "description": "Gastgeber verwenden diesen Namen und diese Nummer für Benachrichtigungen.",
+    "nameLabel": "Name",
+    "phoneLabel": "Telefon",
+    "phoneHint": "Mit Ländervorwahl, z. B. +49 160 1111222.",
+    "save": "Profil speichern",
+    "saved": "Profil gespeichert.",
+    "errorUpdateFailed": "Ihr Profil konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "errorNameRequired": "Name ist erforderlich.",
+    "errorNameTooLong": "Der Name darf höchstens 100 Zeichen lang sein.",
+    "errorPhoneInvalid": "Geben Sie eine gültige Nummer mit Ländervorwahl ein, z. B. +491601111222.",
+    "bannerTitle": "Vervollständigen Sie Ihr Profil",
+    "bannerBody": "Fügen Sie Name und Telefonnummer hinzu, um Benachrichtigungen zu erhalten.",
+    "bannerCta": "Zum Profil"
   }
 }

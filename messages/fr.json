@@ -15,5 +15,38 @@
   },
   "languageSwitcher": {
     "label": "Langue"
+  },
+  "auth": {
+    "title": "Se connecter",
+    "subtitle": "Connectez-vous pour gérer vos propriétés.",
+    "emailLabel": "Adresse e-mail",
+    "sendMagicLink": "M'envoyer un lien de connexion",
+    "checkEmailTitle": "Vérifiez vos e-mails",
+    "checkEmailBody": "Nous vous avons envoyé un lien de connexion. Ouvrez-le sur cet appareil pour continuer.",
+    "or": "ou",
+    "continueWithGoogle": "Continuer avec Google",
+    "signOut": "Se déconnecter",
+    "adminArea": "Administration",
+    "errorLinkInvalid": "Ce lien de connexion est invalide ou a expiré. Demandez-en un nouveau.",
+    "errorAccountDisabled": "Votre compte est désactivé. Contactez le support.",
+    "errorEmailInvalid": "Saisissez une adresse e-mail valide.",
+    "errorMagicLinkFailed": "Impossible d'envoyer le lien de connexion. Réessayez.",
+    "errorOauthFailed": "La connexion avec Google n'a pas pu démarrer. Réessayez."
+  },
+  "adminProfile": {
+    "title": "Votre profil",
+    "description": "Les hôtes utilisent ce nom et ce numéro pour les alertes.",
+    "nameLabel": "Nom",
+    "phoneLabel": "Téléphone",
+    "phoneHint": "Indiquez l'indicatif pays, ex. +33 6 00 11 12 22.",
+    "save": "Enregistrer le profil",
+    "saved": "Profil enregistré.",
+    "errorUpdateFailed": "Impossible d'enregistrer votre profil. Réessayez.",
+    "errorNameRequired": "Le nom est obligatoire.",
+    "errorNameTooLong": "Le nom doit contenir 100 caractères maximum.",
+    "errorPhoneInvalid": "Saisissez un numéro valide avec l'indicatif pays, ex. +33600111222.",
+    "bannerTitle": "Complétez votre profil",
+    "bannerBody": "Ajoutez votre nom et votre téléphone pour recevoir les alertes.",
+    "bannerCta": "Aller au profil"
   }
 }

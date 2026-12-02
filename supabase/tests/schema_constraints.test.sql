@@ -42,7 +42,8 @@ values (
 );
 
 insert into public.admins (id, name)
-values ('c0000000-0000-0000-0000-000000000001', 'Admin C');
+values ('c0000000-0000-0000-0000-000000000001', 'Admin C')
+on conflict (id) do update set name = excluded.name;
 
 insert into public.properties (id, owner_id, slug, name, timezone)
 values

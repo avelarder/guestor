@@ -15,5 +15,38 @@
   },
   "languageSwitcher": {
     "label": "Lingua"
+  },
+  "auth": {
+    "title": "Accedi",
+    "subtitle": "Accedi per gestire le tue proprietà.",
+    "emailLabel": "Indirizzo email",
+    "sendMagicLink": "Inviami un link di accesso",
+    "checkEmailTitle": "Controlla la tua email",
+    "checkEmailBody": "Ti abbiamo inviato un link di accesso. Aprilo su questo dispositivo per continuare.",
+    "or": "oppure",
+    "continueWithGoogle": "Continua con Google",
+    "signOut": "Esci",
+    "adminArea": "Amministrazione",
+    "errorLinkInvalid": "Questo link di accesso non è valido o è scaduto. Richiedine uno nuovo.",
+    "errorAccountDisabled": "Il tuo account è disattivato. Contatta l'assistenza.",
+    "errorEmailInvalid": "Inserisci un indirizzo email valido.",
+    "errorMagicLinkFailed": "Non è stato possibile inviare il link di accesso. Riprova.",
+    "errorOauthFailed": "Impossibile avviare l'accesso con Google. Riprova."
+  },
+  "adminProfile": {
+    "title": "Il tuo profilo",
+    "description": "Gli host usano questo nome e numero per gli avvisi.",
+    "nameLabel": "Nome",
+    "phoneLabel": "Telefono",
+    "phoneHint": "Includi il prefisso internazionale, es. +39 333 111 2222.",
+    "save": "Salva profilo",
+    "saved": "Profilo salvato.",
+    "errorUpdateFailed": "Impossibile salvare il profilo. Riprova.",
+    "errorNameRequired": "Il nome è obbligatorio.",
+    "errorNameTooLong": "Il nome deve contenere al massimo 100 caratteri.",
+    "errorPhoneInvalid": "Inserisci un numero valido con prefisso internazionale, es. +393331112222.",
+    "bannerTitle": "Completa il tuo profilo",
+    "bannerBody": "Aggiungi nome e telefono per ricevere gli avvisi.",
+    "bannerCta": "Vai al profilo"
   }
 }

@@ -1,5 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const supabaseEnv = Object.fromEntries(
+  [
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+  ]
+    .filter((key) => process.env[key])
+    .map((key) => [key, process.env[key] as string]),
+);
+
 export default defineConfig({
   testDir: "tests/e2e",
   use: {
@@ -13,6 +23,11 @@ export default defineConfig({
     command: "pnpm dev",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
-    env: { SKIP_ENV_VALIDATION: "1" },
+    env: {
+      SKIP_ENV_VALIDATION: "1",
+      // Magic-link PKCE cookies must live on the same host as baseURL.
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+      ...supabaseEnv,
+    },
   },
 });
