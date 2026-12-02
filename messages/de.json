@@ -1,0 +1,19 @@
+{
+  "common": {
+    "appName": "Guest Onboarding",
+    "description": "Ihr digitaler Gästeguide für einen entspannten Aufenthalt"
+  },
+  "home": {
+    "title": "Gäste-Onboarding",
+    "getStarted": "Los geht's"
+  },
+  "admin": {
+    "title": "Verwaltung"
+  },
+  "guest": {
+    "subtitle": "Willkommen in Ihrer Unterkunft"
+  },
+  "languageSwitcher": {
+    "label": "Sprache"
+  }
+}

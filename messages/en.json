@@ -1,0 +1,19 @@
+{
+  "common": {
+    "appName": "Guest Onboarding",
+    "description": "Your digital guest guide for a smooth stay"
+  },
+  "home": {
+    "title": "Guest Onboarding",
+    "getStarted": "Get started"
+  },
+  "admin": {
+    "title": "Admin"
+  },
+  "guest": {
+    "subtitle": "Welcome to your stay"
+  },
+  "languageSwitcher": {
+    "label": "Language"
+  }
+}
