@@ -1,0 +1,56 @@
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+
+import { requireAdmin } from "@/lib/auth";
+import { getOwnProperty } from "@/modules/properties/repo";
+import { DeletePropertyDialog } from "@/modules/properties/ui/delete-property-dialog";
+import { PropertyForm } from "@/modules/properties/ui/property-form";
+import { WifiPasswordField } from "@/modules/properties/ui/wifi-password-field";
+
+async function EditPropertyContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  await connection();
+  await requireAdmin();
+  const property = await getOwnProperty(id);
+  if (!property) notFound();
+  const t = await getTranslations("properties");
+  const timeZones = Intl.supportedValuesOf("timeZone");
+  if (!timeZones.includes(property.timezone)) {
+    timeZones.push(property.timezone);
+  }
+  return (
+    <div className="w-full max-w-sm">
+      <h1 className="text-2xl font-semibold">{t("editTitle")}</h1>
+      <p className="text-muted-foreground mt-1 text-sm">{property.name}</p>
+      <PropertyForm property={property} timeZones={timeZones} />
+      <WifiPasswordField
+        propertyId={property.id}
+        hasPassword={property.hasWifiPassword}
+      />
+      <DeletePropertyDialog
+        propertyId={property.id}
+        propertyName={property.name}
+      />
+    </div>
+  );
+}
+
+export default function EditPropertyPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <main className="flex min-h-screen flex-col items-center p-6">
+      <Suspense fallback={null}>
+        <EditPropertyContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
