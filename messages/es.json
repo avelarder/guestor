@@ -15,5 +15,38 @@
   },
   "languageSwitcher": {
     "label": "Idioma"
+  },
+  "auth": {
+    "title": "Iniciar sesión",
+    "subtitle": "Inicia sesión para gestionar tus propiedades.",
+    "emailLabel": "Correo electrónico",
+    "sendMagicLink": "Enviarme un enlace de acceso",
+    "checkEmailTitle": "Revisa tu correo",
+    "checkEmailBody": "Te enviamos un enlace de acceso. Ábrelo en este dispositivo para continuar.",
+    "or": "o",
+    "continueWithGoogle": "Continuar con Google",
+    "signOut": "Cerrar sesión",
+    "adminArea": "Administración",
+    "errorLinkInvalid": "Ese enlace de acceso no es válido o ha caducado. Solicita uno nuevo.",
+    "errorAccountDisabled": "Tu cuenta está desactivada. Contacta con soporte.",
+    "errorEmailInvalid": "Introduce una dirección de correo válida.",
+    "errorMagicLinkFailed": "No pudimos enviar el enlace de acceso. Inténtalo de nuevo.",
+    "errorOauthFailed": "No se pudo iniciar sesión con Google. Inténtalo de nuevo."
+  },
+  "adminProfile": {
+    "title": "Tu perfil",
+    "description": "Los anfitriones usan este nombre y teléfono para las alertas.",
+    "nameLabel": "Nombre",
+    "phoneLabel": "Teléfono",
+    "phoneHint": "Incluye el código de país, p. ej. +34 600 111 222.",
+    "save": "Guardar perfil",
+    "saved": "Perfil guardado.",
+    "errorUpdateFailed": "No pudimos guardar tu perfil. Inténtalo de nuevo.",
+    "errorNameRequired": "El nombre es obligatorio.",
+    "errorNameTooLong": "El nombre debe tener 100 caracteres como máximo.",
+    "errorPhoneInvalid": "Introduce un número de teléfono válido con código de país, p. ej. +34600111222.",
+    "bannerTitle": "Completa tu perfil",
+    "bannerBody": "Añade tu nombre y teléfono para recibir alertas.",
+    "bannerCta": "Ir al perfil"
   }
 }

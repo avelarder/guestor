@@ -15,5 +15,38 @@
   },
   "languageSwitcher": {
     "label": "Language"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Sign in to manage your properties.",
+    "emailLabel": "Email address",
+    "sendMagicLink": "Email me a sign-in link",
+    "checkEmailTitle": "Check your email",
+    "checkEmailBody": "We sent you a sign-in link. Open it on this device to continue.",
+    "or": "or",
+    "continueWithGoogle": "Continue with Google",
+    "signOut": "Sign out",
+    "adminArea": "Admin",
+    "errorLinkInvalid": "That sign-in link is invalid or has expired. Request a new one.",
+    "errorAccountDisabled": "Your account is disabled. Contact support.",
+    "errorEmailInvalid": "Enter a valid email address.",
+    "errorMagicLinkFailed": "We could not send the sign-in link. Please try again.",
+    "errorOauthFailed": "Google sign-in could not be started. Please try again."
+  },
+  "adminProfile": {
+    "title": "Your profile",
+    "description": "Hosts use this name and phone number for alerts.",
+    "nameLabel": "Name",
+    "phoneLabel": "Phone",
+    "phoneHint": "Include the country code, e.g. +34 600 111 222.",
+    "save": "Save profile",
+    "saved": "Profile saved.",
+    "errorUpdateFailed": "We could not save your profile. Please try again.",
+    "errorNameRequired": "Name is required.",
+    "errorNameTooLong": "Name must be 100 characters or fewer.",
+    "errorPhoneInvalid": "Enter a valid phone number with country code, e.g. +34600111222.",
+    "bannerTitle": "Complete your profile",
+    "bannerBody": "Add your name and phone so you can receive alerts.",
+    "bannerCta": "Go to profile"
   }
 }

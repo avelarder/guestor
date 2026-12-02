@@ -75,6 +75,17 @@ environment at startup (`lib/env.ts`), so these are required:
 Placeholder Upstash values pass validation, but rate-limited routes fail at
 runtime. All other variables are optional for now.
 
+**Google sign-in (optional, local):** the local Supabase stack enables the
+Google provider in `supabase/config.toml` but ships without credentials.
+To test it, create an OAuth 2.0 client (Web application) in Google Cloud
+Console, add `http://127.0.0.1:54321/auth/v1/callback` as an authorized
+redirect URI, set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and
+`SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` in your shell or `.env.local`, then
+restart the stack (`pnpm db:stop && pnpm db:start`). The app's own callback
+(`http://localhost:3000/admin/auth/callback`) is already in
+`additional_redirect_urls`. Email magic-link sign-in works without any of
+this — open the link Mailpit captured at `http://127.0.0.1:54324`.
+
 Local stack URLs: API `127.0.0.1:54321`, Postgres `127.0.0.1:54322`,
 Studio `http://127.0.0.1:54323`, email inbox `http://127.0.0.1:54324`.
 
@@ -103,6 +114,11 @@ Studio `http://127.0.0.1:54323`, email inbox `http://127.0.0.1:54324`.
    - In Supabase → Authentication → URL Configuration, set the Site URL to the
      Vercel URL and add the preview pattern
      (`https://*-<team>.vercel.app/**`) to the redirect URLs.
+   - In Supabase → Authentication → Providers → Google, enable the provider
+     with a Google Cloud OAuth client (Web application) whose authorized
+     redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`,
+     and add `<app>/admin/auth/callback` (Production URL and the preview
+     pattern) to the redirect URLs in URL Configuration.
    - Sentry: set `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`,
      `SENTRY_ORG` and `SENTRY_PROJECT` on both Production and Preview
      (`SENTRY_AUTH_TOKEN` enables source-map upload at build time; without it

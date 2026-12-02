@@ -15,5 +15,38 @@
   },
   "languageSwitcher": {
     "label": "Idioma"
+  },
+  "auth": {
+    "title": "Iniciar sessão",
+    "subtitle": "Inicie sessão para gerir as suas propriedades.",
+    "emailLabel": "E-mail",
+    "sendMagicLink": "Enviar-me um link de acesso",
+    "checkEmailTitle": "Verifique o seu e-mail",
+    "checkEmailBody": "Enviámos-lhe um link de acesso. Abra-o neste dispositivo para continuar.",
+    "or": "ou",
+    "continueWithGoogle": "Continuar com o Google",
+    "signOut": "Terminar sessão",
+    "adminArea": "Administração",
+    "errorLinkInvalid": "Esse link de acesso é inválido ou expirou. Peça um novo.",
+    "errorAccountDisabled": "A sua conta está desativada. Contacte o suporte.",
+    "errorEmailInvalid": "Introduza um endereço de e-mail válido.",
+    "errorMagicLinkFailed": "Não foi possível enviar o link de acesso. Tente novamente.",
+    "errorOauthFailed": "Não foi possível iniciar sessão com o Google. Tente novamente."
+  },
+  "adminProfile": {
+    "title": "O seu perfil",
+    "description": "Os anfitriões usam este nome e telefone para os alertas.",
+    "nameLabel": "Nome",
+    "phoneLabel": "Telefone",
+    "phoneHint": "Inclua o código do país, ex. +351 600 111 222.",
+    "save": "Guardar perfil",
+    "saved": "Perfil guardado.",
+    "errorUpdateFailed": "Não foi possível guardar o seu perfil. Tente novamente.",
+    "errorNameRequired": "O nome é obrigatório.",
+    "errorNameTooLong": "O nome deve ter no máximo 100 caracteres.",
+    "errorPhoneInvalid": "Introduza um número válido com código do país, ex. +351600111222.",
+    "bannerTitle": "Complete o seu perfil",
+    "bannerBody": "Adicione o seu nome e telefone para receber alertas.",
+    "bannerCta": "Ir para o perfil"
   }
 }
