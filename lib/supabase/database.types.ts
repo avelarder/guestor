@@ -911,7 +911,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      set_property_wifi_password: {
+        Args: { p_password: string; p_property_id: string };
+        Returns: undefined;
+      };
+      soft_delete_property: {
+        Args: { p_property_id: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       app_locale: "en" | "es" | "fr" | "de" | "pt" | "it";
