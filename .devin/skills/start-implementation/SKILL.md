@@ -61,6 +61,7 @@ Only continue if the label is present.
 - Update the default branch (`git fetch` and fast-forward), then create a branch
   `devin/issue-<N>-<short-kebab-title>`.
 - Comment on the issue: "Implementation started on branch `<branch>`."
+- Update the issue to In Progress state as well as Project Board Status to "In Progress".
 
 ## 4. Understand and plan
 
