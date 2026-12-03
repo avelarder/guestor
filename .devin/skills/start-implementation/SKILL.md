@@ -56,7 +56,11 @@ Only continue if the label is present.
 
 - Make sure you are inside a local clone of `<owner/repo>` (`git remote -v`). If not, tell the
   user where you plan to clone it and ask before cloning.
-- If `git status` shows uncommitted changes, stop and ask the user how to handle them.
+- If `git status` shows uncommitted changes, first check whether they are only line endings:
+  `git diff --ignore-cr-at-eol --quiet` succeeds and `git status --porcelain` lists no
+  untracked (`??`) or staged files. If so, tell the user and restore them with
+  `git checkout -- .`.
+- Otherwise (real changes or untracked files), stop and ask the user how to handle them.
   Never stash, reset or discard their work.
 - Update the default branch (`git fetch` and fast-forward), then create a branch
   `devin/issue-<N>-<short-kebab-title>`.
@@ -101,6 +105,9 @@ Only continue if the label is present.
 - Comment on the issue with the PR link.
 
 ## 8. Report back
+
+- Confirm `git status` is clean (everything for the issue is committed and pushed), then
+  switch back to the default branch (`git switch <default-branch>`).
 
 Tell the user: the PR URL, what was implemented, how each acceptance criterion was verified,
 and any open questions or follow-ups.
