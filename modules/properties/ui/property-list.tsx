@@ -78,12 +78,20 @@ export function PropertyList({
                   </p>
                 )}
               </div>
-              <Link
-                href={`/admin/properties/${property.id}`}
-                className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium underline underline-offset-4"
-              >
-                {t("edit")}
-              </Link>
+              <div className="flex shrink-0 items-center gap-3">
+                <Link
+                  href={`/admin/properties/${property.id}/sections`}
+                  className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+                >
+                  {t("sections")}
+                </Link>
+                <Link
+                  href={`/admin/properties/${property.id}`}
+                  className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+                >
+                  {t("edit")}
+                </Link>
+              </div>
             </div>
             <GuestUrl slug={property.slug} />
           </li>
