@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -20,6 +21,7 @@ async function EditPropertyContent({
   const property = await getOwnProperty(id);
   if (!property) notFound();
   const t = await getTranslations("properties");
+  const tSections = await getTranslations("sections");
   const timeZones = Intl.supportedValuesOf("timeZone");
   if (!timeZones.includes(property.timezone)) {
     timeZones.push(property.timezone);
@@ -28,6 +30,12 @@ async function EditPropertyContent({
     <div className="w-full max-w-sm">
       <h1 className="text-2xl font-semibold">{t("editTitle")}</h1>
       <p className="text-muted-foreground mt-1 text-sm">{property.name}</p>
+      <Link
+        href={`/admin/properties/${property.id}/sections`}
+        className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+      >
+        {tSections("title")}
+      </Link>
       <PropertyForm property={property} timeZones={timeZones} />
       <WifiPasswordField
         propertyId={property.id}

@@ -174,10 +174,18 @@ describe("message files", () => {
   });
 
   it.each(files)("%s has only non-empty string values", (file) => {
-    const entries = Object.entries(catalogs[file]).flatMap(([ns, group]) =>
-      Object.entries(group as Record<string, unknown>).map(
-        ([key, value]) => [`${ns}.${key}`, value] as const,
-      ),
+    const catalog = catalogs[file] as Record<string, unknown>;
+    const entries = flattenKeys(catalog).map(
+      (key) =>
+        [
+          key,
+          key
+            .split(".")
+            .reduce<unknown>(
+              (v, k) => (v as Record<string, unknown>)[k],
+              catalog,
+            ),
+        ] as const,
     );
     for (const [key, value] of entries) {
       expect(typeof value, key).toBe("string");

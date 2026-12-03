@@ -911,12 +911,20 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      reorder_sections: {
+        Args: { p_property_id: string; p_section_ids: string[] };
+        Returns: undefined;
+      };
       set_property_wifi_password: {
         Args: { p_password: string; p_property_id: string };
         Returns: undefined;
       };
       soft_delete_property: {
         Args: { p_property_id: string };
+        Returns: undefined;
+      };
+      soft_delete_section: {
+        Args: { p_section_id: string };
         Returns: undefined;
       };
     };
