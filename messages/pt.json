@@ -114,7 +114,10 @@
     "errorUpdateFailed": "Não foi possível guardar a propriedade. Tente novamente.",
     "errorDeleteFailed": "Não foi possível eliminar a propriedade. Tente novamente.",
     "errorWifiSsidNeededForPassword": "Limpe a palavra-passe do Wi-Fi antes de remover o nome da rede.",
-    "sections": "Secções"
+    "sections": "Secções",
+    "templateLabel": "Começar a partir de um modelo",
+    "templateNone": "Nenhum",
+    "knowledge": "Conhecimento"
   },
   "sections": {
     "title": "Secções",
@@ -191,6 +194,166 @@
       "key-round": "Caixa de chaves",
       "map-pin": "Ponto de interesse",
       "house": "Casa"
+    }
+  },
+  "knowledge": {
+    "title": "Conhecimento",
+    "newTitle": "Novo item",
+    "editTitle": "Editar item",
+    "edit": "Editar",
+    "addItem": "Adicionar item",
+    "chooseType": "Que tipo de item é?",
+    "emptyTitle": "Ainda não há itens.",
+    "emptyDescription": "Adicione itens você mesmo ou comece a partir de um modelo.",
+    "generalSection": "Geral",
+    "typeLabel": "Tipo",
+    "types": {
+      "instruction": "Instruções",
+      "schedule": "Horário",
+      "item_location": "Localização de um objeto",
+      "appliance": "Eletrodoméstico",
+      "contact": "Contacto",
+      "rule": "Regra da casa",
+      "emergency": "Emergência",
+      "faq": "Pergunta frequente"
+    },
+    "titleLabel": "Título",
+    "sectionLabel": "Secção",
+    "sectionNone": "Sem secção",
+    "visibilityLabel": "Quem pode ver isto?",
+    "visibility": {
+      "public": "Todos",
+      "stay_only": "Hóspedes com estadia"
+    },
+    "bodyLabel": "Detalhes (Markdown)",
+    "secretsHint": "Não guarde segredos como códigos de porta aqui — use as definições seguras da propriedade.",
+    "stepsLabel": "Passos",
+    "stepsHint": "Um passo por linha.",
+    "itemLabel": "Objeto",
+    "locationLabel": "Localização",
+    "nameLabel": "Nome",
+    "brandLabel": "Marca",
+    "modelLabel": "Modelo",
+    "manualUrlLabel": "URL do manual",
+    "roleLabel": "Função",
+    "phoneLabel": "Telefone",
+    "emailLabel": "E-mail",
+    "urlLabel": "Site",
+    "addressLabel": "Morada",
+    "scheduleLabel": "Com que frequência?",
+    "freq": {
+      "daily": "Diário",
+      "weekly": "Semanal"
+    },
+    "weekdaysLabel": "Em que dias?",
+    "timesLabel": "Horas",
+    "timeLabel": "Hora {index}",
+    "addTime": "Adicionar uma hora",
+    "scheduleEveryDay": "Todos os dias",
+    "create": "Criar item",
+    "save": "Guardar item",
+    "saved": "Item guardado.",
+    "deleteTitle": "Eliminar item",
+    "deleteDescription": "Eliminar \"{title}\" esconde-o dos hóspedes. Não pode ser anulado.",
+    "deleteButton": "Eliminar item",
+    "deleteConfirmButton": "Sim, eliminar",
+    "cancel": "Cancelar",
+    "templateTitle": "Ou comece a partir de um modelo:",
+    "errorTitleRequired": "O título é obrigatório.",
+    "errorTitleTooLong": "O título deve ter 120 caracteres ou menos.",
+    "errorBodyRequired": "A resposta é obrigatória.",
+    "errorBodyTooLong": "Os detalhes devem ter 5000 caracteres ou menos.",
+    "errorSectionInvalid": "Escolha uma secção desta propriedade.",
+    "errorVisibilityInvalid": "Escolha quem pode ver este item.",
+    "errorTypeInvalid": "Escolha um dos tipos de item.",
+    "errorStepRequired": "Os passos não podem estar vazios.",
+    "errorStepTooLong": "Cada passo deve ter 200 caracteres ou menos.",
+    "errorStepsTooMany": "No máximo 20 passos.",
+    "errorItemRequired": "O objeto é obrigatório.",
+    "errorItemTooLong": "O objeto deve ter 80 caracteres ou menos.",
+    "errorLocationRequired": "A localização é obrigatória.",
+    "errorLocationTooLong": "A localização deve ter 200 caracteres ou menos.",
+    "errorNameRequired": "O nome é obrigatório.",
+    "errorNameTooLong": "O nome deve ter 80 caracteres ou menos.",
+    "errorBrandTooLong": "A marca deve ter 80 caracteres ou menos.",
+    "errorModelTooLong": "O modelo deve ter 80 caracteres ou menos.",
+    "errorManualUrlInvalid": "O URL do manual deve começar por https://.",
+    "errorRoleTooLong": "A função deve ter 80 caracteres ou menos.",
+    "errorPhoneInvalid": "Introduza um número de telefone válido.",
+    "errorEmailInvalid": "Introduza um e-mail válido.",
+    "errorUrlInvalid": "O site deve começar por https://.",
+    "errorUrlTooLong": "O URL deve ter 500 caracteres ou menos.",
+    "errorContactMethodRequired": "Adicione pelo menos um: telefone, e-mail ou site.",
+    "errorEmergencyInfoRequired": "Adicione pelo menos um telefone ou uma morada.",
+    "errorAddressTooLong": "A morada deve ter 200 caracteres ou menos.",
+    "errorTimeInvalid": "Use o formato HH:MM de 24 horas.",
+    "errorTimesRequired": "Adicione pelo menos uma hora.",
+    "errorTimesMax": "No máximo 4 horas.",
+    "errorTimesUnique": "As horas devem ser diferentes.",
+    "errorByDayRequired": "Escolha pelo menos um dia.",
+    "errorByDayInvalid": "Escolha dias válidos.",
+    "errorItemLimit": "Uma propriedade pode ter no máximo 200 itens.",
+    "errorNotFound": "Item não encontrado.",
+    "errorCreateFailed": "Não foi possível criar o item. Tente de novo.",
+    "errorUpdateFailed": "Não foi possível guardar o item. Tente de novo.",
+    "errorDeleteFailed": "Não foi possível eliminar o item. Tente de novo.",
+    "errorTemplateNotEmpty": "O modelo só pode ser aplicado a uma base de conhecimento vazia.",
+    "errorSectionLimit": "Uma propriedade pode ter no máximo 50 secções.",
+    "errorTemplateInvalid": "Escolha um dos modelos.",
+    "errorTemplateFailed": "Não foi possível aplicar o modelo. Tente de novo."
+  },
+  "knowledgeTemplates": {
+    "packs": {
+      "apartment": "Apartamento",
+      "house": "Casa"
+    },
+    "sections": {
+      "kitchen": "Cozinha",
+      "bathroom": "Casa de banho",
+      "livingRoom": "Sala de estar",
+      "bedroom": "Quarto",
+      "garden": "Jardim",
+      "parking": "Estacionamento"
+    },
+    "items": {
+      "wifi": {
+        "title": "Wi-Fi",
+        "body": "A palavra-passe do Wi-Fi é mostrada no mosaico Wi-Fi deste guia.",
+        "steps": "Abra o mosaico Wi-Fi neste guia.\nLeia o código QR ou toque em ligar.\nA palavra-passe fica no armazenamento seguro da propriedade."
+      },
+      "trash": {
+        "title": "Recolha do lixo",
+        "body": "Coloque os caixotes na rua na véspera da recolha."
+      },
+      "heatingApartment": {
+        "title": "Aquecimento",
+        "name": "Termóstato",
+        "body": "Use o termóstato na parede da sala para ajustar a temperatura."
+      },
+      "heatingHouse": {
+        "title": "Aquecimento",
+        "name": "Caldeira",
+        "body": "A caldeira está na lavandaria; use o controlador de parede para ajustar a temperatura."
+      },
+      "checkout": {
+        "title": "Check-out",
+        "body": "Por favor, deixe a propriedade como a encontrou.",
+        "steps": "Leve o lixo para fora.\nEncha a máquina de lavar loiça e ponha-a a funcionar.\nDeixe as chaves em cima da mesa.\nTranque a porta ao sair."
+      },
+      "rules": {
+        "title": "Regras da casa",
+        "body": "Proibido fumar no interior.\nHoras de silêncio: 22:00–08:00.\nSem festas ou eventos."
+      },
+      "emergency": {
+        "title": "Número de emergência",
+        "body": "Ligue 112 para emergências médicas, de incêndio ou policiais."
+      },
+      "trashBins": {
+        "title": "Caixotes do lixo",
+        "item": "Caixotes de lixo e reciclagem",
+        "location": "No barracão do jardim, à esquerda do portão.",
+        "body": "Use o caixote azul para reciclagem e o cinzento para lixo geral."
+      }
     }
   }
 }

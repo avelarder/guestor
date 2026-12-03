@@ -114,7 +114,10 @@
     "errorUpdateFailed": "We could not save the property. Please try again.",
     "errorDeleteFailed": "We could not delete the property. Please try again.",
     "errorWifiSsidNeededForPassword": "Clear the Wi-Fi password before removing the network name.",
-    "sections": "Sections"
+    "sections": "Sections",
+    "templateLabel": "Start from template",
+    "templateNone": "None",
+    "knowledge": "Knowledge"
   },
   "sections": {
     "title": "Sections",
@@ -191,6 +194,166 @@
       "key-round": "Key box",
       "map-pin": "Point of interest",
       "house": "Home"
+    }
+  },
+  "knowledge": {
+    "title": "Knowledge",
+    "newTitle": "New item",
+    "editTitle": "Edit item",
+    "edit": "Edit",
+    "addItem": "Add item",
+    "chooseType": "What kind of item is it?",
+    "emptyTitle": "No knowledge items yet.",
+    "emptyDescription": "Add items yourself or start from a template.",
+    "generalSection": "General",
+    "typeLabel": "Type",
+    "types": {
+      "instruction": "Instructions",
+      "schedule": "Schedule",
+      "item_location": "Item location",
+      "appliance": "Appliance",
+      "contact": "Contact",
+      "rule": "House rule",
+      "emergency": "Emergency",
+      "faq": "FAQ"
+    },
+    "titleLabel": "Title",
+    "sectionLabel": "Section",
+    "sectionNone": "No section",
+    "visibilityLabel": "Who can see this?",
+    "visibility": {
+      "public": "Everyone",
+      "stay_only": "Guests with a stay"
+    },
+    "bodyLabel": "Details (Markdown)",
+    "secretsHint": "Do not store secrets such as door codes here — use the property's secure settings instead.",
+    "stepsLabel": "Steps",
+    "stepsHint": "One step per line.",
+    "itemLabel": "Item",
+    "locationLabel": "Location",
+    "nameLabel": "Name",
+    "brandLabel": "Brand",
+    "modelLabel": "Model",
+    "manualUrlLabel": "Manual URL",
+    "roleLabel": "Role",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email",
+    "urlLabel": "Website",
+    "addressLabel": "Address",
+    "scheduleLabel": "How often?",
+    "freq": {
+      "daily": "Daily",
+      "weekly": "Weekly"
+    },
+    "weekdaysLabel": "On which days?",
+    "timesLabel": "Times",
+    "timeLabel": "Time {index}",
+    "addTime": "Add a time",
+    "scheduleEveryDay": "Every day",
+    "create": "Create item",
+    "save": "Save item",
+    "saved": "Item saved.",
+    "deleteTitle": "Delete item",
+    "deleteDescription": "Deleting \"{title}\" hides it from guests. This cannot be undone.",
+    "deleteButton": "Delete item",
+    "deleteConfirmButton": "Yes, delete it",
+    "cancel": "Cancel",
+    "templateTitle": "Or start from a template:",
+    "errorTitleRequired": "Title is required.",
+    "errorTitleTooLong": "Title must be 120 characters or fewer.",
+    "errorBodyRequired": "The answer is required.",
+    "errorBodyTooLong": "Details must be 5000 characters or fewer.",
+    "errorSectionInvalid": "Choose a section of this property.",
+    "errorVisibilityInvalid": "Choose who can see this item.",
+    "errorTypeInvalid": "Choose one of the item types.",
+    "errorStepRequired": "Steps cannot be empty.",
+    "errorStepTooLong": "Each step must be 200 characters or fewer.",
+    "errorStepsTooMany": "At most 20 steps.",
+    "errorItemRequired": "Item is required.",
+    "errorItemTooLong": "Item must be 80 characters or fewer.",
+    "errorLocationRequired": "Location is required.",
+    "errorLocationTooLong": "Location must be 200 characters or fewer.",
+    "errorNameRequired": "Name is required.",
+    "errorNameTooLong": "Name must be 80 characters or fewer.",
+    "errorBrandTooLong": "Brand must be 80 characters or fewer.",
+    "errorModelTooLong": "Model must be 80 characters or fewer.",
+    "errorManualUrlInvalid": "The manual URL must start with https://.",
+    "errorRoleTooLong": "Role must be 80 characters or fewer.",
+    "errorPhoneInvalid": "Enter a valid phone number.",
+    "errorEmailInvalid": "Enter a valid email address.",
+    "errorUrlInvalid": "The website must start with https://.",
+    "errorUrlTooLong": "The URL must be 500 characters or fewer.",
+    "errorContactMethodRequired": "Add at least one of phone, email or website.",
+    "errorEmergencyInfoRequired": "Add at least a phone or an address.",
+    "errorAddressTooLong": "Address must be 200 characters or fewer.",
+    "errorTimeInvalid": "Use 24-hour HH:MM.",
+    "errorTimesRequired": "Add at least one time.",
+    "errorTimesMax": "At most 4 times.",
+    "errorTimesUnique": "Times must be different.",
+    "errorByDayRequired": "Choose at least one day.",
+    "errorByDayInvalid": "Choose valid weekdays.",
+    "errorItemLimit": "A property can have at most 200 knowledge items.",
+    "errorNotFound": "Item not found.",
+    "errorCreateFailed": "We could not create the item. Please try again.",
+    "errorUpdateFailed": "We could not save the item. Please try again.",
+    "errorDeleteFailed": "We could not delete the item. Please try again.",
+    "errorTemplateNotEmpty": "Template can only be applied to an empty knowledge base.",
+    "errorSectionLimit": "A property can have at most 50 sections.",
+    "errorTemplateInvalid": "Choose one of the templates.",
+    "errorTemplateFailed": "We could not apply the template. Please try again."
+  },
+  "knowledgeTemplates": {
+    "packs": {
+      "apartment": "Apartment",
+      "house": "House"
+    },
+    "sections": {
+      "kitchen": "Kitchen",
+      "bathroom": "Bathroom",
+      "livingRoom": "Living room",
+      "bedroom": "Bedroom",
+      "garden": "Garden",
+      "parking": "Parking"
+    },
+    "items": {
+      "wifi": {
+        "title": "Wi-Fi",
+        "body": "The Wi-Fi password is shown on the Wi-Fi tile of this guide.",
+        "steps": "Open the Wi-Fi tile in this guide.\nScan the QR code or tap connect.\nThe password stays in the property's secure storage."
+      },
+      "trash": {
+        "title": "Trash collection",
+        "body": "Put the bins out the evening before collection."
+      },
+      "heatingApartment": {
+        "title": "Heating",
+        "name": "Thermostat",
+        "body": "Use the thermostat on the living-room wall to adjust the temperature."
+      },
+      "heatingHouse": {
+        "title": "Heating",
+        "name": "Boiler",
+        "body": "The boiler is in the utility room; use the wall controller to adjust the temperature."
+      },
+      "checkout": {
+        "title": "Check-out",
+        "body": "Please leave the property as you found it.",
+        "steps": "Take out the trash.\nLoad the dishwasher and start it.\nLeave the keys on the table.\nLock the door behind you."
+      },
+      "rules": {
+        "title": "House rules",
+        "body": "No smoking inside.\nQuiet hours: 22:00–08:00.\nNo parties or events."
+      },
+      "emergency": {
+        "title": "Emergency number",
+        "body": "Call 112 for medical, fire or police emergencies."
+      },
+      "trashBins": {
+        "title": "Trash bins",
+        "item": "Trash and recycling bins",
+        "location": "In the garden shed, to the left of the gate.",
+        "body": "Use the blue bin for recycling and the grey bin for general waste."
+      }
     }
   }
 }

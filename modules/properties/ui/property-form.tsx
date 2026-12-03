@@ -72,6 +72,7 @@ export function PropertyForm({
   timeZones: string[];
 }) {
   const t = useTranslations("properties");
+  const tPacks = useTranslations("knowledgeTemplates.packs");
   const uiLocale = useLocale() as Locale;
   const formRef = useRef<HTMLFormElement>(null);
   const slugEditedRef = useRef(false);
@@ -341,6 +342,21 @@ export function PropertyForm({
           />
         </Field>
       </div>
+
+      {!isEdit && (
+        <Field id="template" label={t("templateLabel")}>
+          <select
+            id="template"
+            name="template"
+            defaultValue=""
+            className={inputClass}
+          >
+            <option value="">{t("templateNone")}</option>
+            <option value="apartment">{tPacks("apartment")}</option>
+            <option value="house">{tPacks("house")}</option>
+          </select>
+        </Field>
+      )}
 
       <Field
         id="wifi_ssid"
