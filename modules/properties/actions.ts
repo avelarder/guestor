@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireAdmin } from "@/lib/auth";
+import { applyTemplate } from "@/modules/knowledge/service";
+import { isTemplatePackId } from "@/modules/knowledge/types";
 
 import {
   getOwnProperty,
@@ -77,7 +79,20 @@ export async function createProperty(
     }
     return { status: "error", formError: "errorCreateFailed" };
   }
+  const templateValue = formData.get("template");
+  const template =
+    typeof templateValue === "string" && isTemplatePackId(templateValue)
+      ? templateValue
+      : null;
   revalidatePath("/admin");
+  if (template !== null) {
+    try {
+      await applyTemplate(created.id, template);
+    } catch {
+      revalidatePath(`/admin/properties/${created.id}/knowledge`);
+      redirect(`/admin/properties/${created.id}/knowledge`);
+    }
+  }
   redirect(`/admin/properties/${created.id}`);
 }
 

@@ -86,6 +86,12 @@ export function PropertyList({
                   {t("sections")}
                 </Link>
                 <Link
+                  href={`/admin/properties/${property.id}/knowledge`}
+                  className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+                >
+                  {t("knowledge")}
+                </Link>
+                <Link
                   href={`/admin/properties/${property.id}`}
                   className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
                 >

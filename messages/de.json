@@ -114,7 +114,10 @@
     "errorUpdateFailed": "Die Unterkunft konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "errorDeleteFailed": "Die Unterkunft konnte nicht gelöscht werden. Bitte erneut versuchen.",
     "errorWifiSsidNeededForPassword": "Lösche zuerst das WLAN-Passwort, bevor du den Netzwerknamen entfernst.",
-    "sections": "Bereiche"
+    "sections": "Bereiche",
+    "templateLabel": "Mit Vorlage starten",
+    "templateNone": "Keine",
+    "knowledge": "Wissen"
   },
   "sections": {
     "title": "Bereiche",
@@ -191,6 +194,166 @@
       "key-round": "Schlüsselbox",
       "map-pin": "Sehenswürdigkeit",
       "house": "Haus"
+    }
+  },
+  "knowledge": {
+    "title": "Wissen",
+    "newTitle": "Neuer Eintrag",
+    "editTitle": "Eintrag bearbeiten",
+    "edit": "Bearbeiten",
+    "addItem": "Eintrag hinzufügen",
+    "chooseType": "Um welche Art von Eintrag handelt es sich?",
+    "emptyTitle": "Noch keine Einträge.",
+    "emptyDescription": "Füge Einträge selbst hinzu oder starte mit einer Vorlage.",
+    "generalSection": "Allgemein",
+    "typeLabel": "Typ",
+    "types": {
+      "instruction": "Anleitung",
+      "schedule": "Zeitplan",
+      "item_location": "Fundort eines Gegenstands",
+      "appliance": "Gerät",
+      "contact": "Kontakt",
+      "rule": "Hausregel",
+      "emergency": "Notfall",
+      "faq": "Häufige Frage"
+    },
+    "titleLabel": "Titel",
+    "sectionLabel": "Bereich",
+    "sectionNone": "Kein Bereich",
+    "visibilityLabel": "Wer kann das sehen?",
+    "visibility": {
+      "public": "Alle",
+      "stay_only": "Gäste mit Aufenthalt"
+    },
+    "bodyLabel": "Details (Markdown)",
+    "secretsHint": "Speichere hier keine Geheimnisse wie Tür codes — nutze stattdessen die sicheren Einstellungen der Unterkunft.",
+    "stepsLabel": "Schritte",
+    "stepsHint": "Ein Schritt pro Zeile.",
+    "itemLabel": "Gegenstand",
+    "locationLabel": "Ort",
+    "nameLabel": "Name",
+    "brandLabel": "Marke",
+    "modelLabel": "Modell",
+    "manualUrlLabel": "URL der Anleitung",
+    "roleLabel": "Rolle",
+    "phoneLabel": "Telefon",
+    "emailLabel": "E-Mail",
+    "urlLabel": "Webseite",
+    "addressLabel": "Adresse",
+    "scheduleLabel": "Wie oft?",
+    "freq": {
+      "daily": "Täglich",
+      "weekly": "Wöchentlich"
+    },
+    "weekdaysLabel": "An welchen Tagen?",
+    "timesLabel": "Uhrzeiten",
+    "timeLabel": "Uhrzeit {index}",
+    "addTime": "Uhrzeit hinzufügen",
+    "scheduleEveryDay": "Jeden Tag",
+    "create": "Eintrag erstellen",
+    "save": "Eintrag speichern",
+    "saved": "Eintrag gespeichert.",
+    "deleteTitle": "Eintrag löschen",
+    "deleteDescription": "„{title}“ zu löschen blendet ihn für Gäste aus. Das kann nicht rückgängig gemacht werden.",
+    "deleteButton": "Eintrag löschen",
+    "deleteConfirmButton": "Ja, löschen",
+    "cancel": "Abbrechen",
+    "templateTitle": "Oder mit einer Vorlage starten:",
+    "errorTitleRequired": "Titel ist erforderlich.",
+    "errorTitleTooLong": "Der Titel darf höchstens 120 Zeichen lang sein.",
+    "errorBodyRequired": "Die Antwort ist erforderlich.",
+    "errorBodyTooLong": "Die Details dürfen höchstens 5000 Zeichen lang sein.",
+    "errorSectionInvalid": "Wähle einen Bereich dieser Unterkunft.",
+    "errorVisibilityInvalid": "Wähle, wer diesen Eintrag sehen kann.",
+    "errorTypeInvalid": "Wähle einen der Eintragstypen.",
+    "errorStepRequired": "Schritte dürfen nicht leer sein.",
+    "errorStepTooLong": "Jeder Schritt darf höchstens 200 Zeichen lang sein.",
+    "errorStepsTooMany": "Höchstens 20 Schritte.",
+    "errorItemRequired": "Gegenstand ist erforderlich.",
+    "errorItemTooLong": "Der Gegenstand darf höchstens 80 Zeichen lang sein.",
+    "errorLocationRequired": "Ort ist erforderlich.",
+    "errorLocationTooLong": "Der Ort darf höchstens 200 Zeichen lang sein.",
+    "errorNameRequired": "Name ist erforderlich.",
+    "errorNameTooLong": "Der Name darf höchstens 80 Zeichen lang sein.",
+    "errorBrandTooLong": "Die Marke darf höchstens 80 Zeichen lang sein.",
+    "errorModelTooLong": "Das Modell darf höchstens 80 Zeichen lang sein.",
+    "errorManualUrlInvalid": "Die Anleitungs-URL muss mit https:// beginnen.",
+    "errorRoleTooLong": "Die Rolle darf höchstens 80 Zeichen lang sein.",
+    "errorPhoneInvalid": "Gib eine gültige Telefonnummer ein.",
+    "errorEmailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
+    "errorUrlInvalid": "Die Webseite muss mit https:// beginnen.",
+    "errorUrlTooLong": "Die URL darf höchstens 500 Zeichen lang sein.",
+    "errorContactMethodRequired": "Füge mindestens eines hinzu: Telefon, E-Mail oder Webseite.",
+    "errorEmergencyInfoRequired": "Füge mindestens ein Telefon oder eine Adresse hinzu.",
+    "errorAddressTooLong": "Die Adresse darf höchstens 200 Zeichen lang sein.",
+    "errorTimeInvalid": "Verwende das 24-Stunden-Format HH:MM.",
+    "errorTimesRequired": "Füge mindestens eine Uhrzeit hinzu.",
+    "errorTimesMax": "Höchstens 4 Uhrzeiten.",
+    "errorTimesUnique": "Die Uhrzeiten müssen unterschiedlich sein.",
+    "errorByDayRequired": "Wähle mindestens einen Tag.",
+    "errorByDayInvalid": "Wähle gültige Wochentage.",
+    "errorItemLimit": "Eine Unterkunft kann höchstens 200 Einträge haben.",
+    "errorNotFound": "Eintrag nicht gefunden.",
+    "errorCreateFailed": "Der Eintrag konnte nicht erstellt werden. Bitte erneut versuchen.",
+    "errorUpdateFailed": "Der Eintrag konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "errorDeleteFailed": "Der Eintrag konnte nicht gelöscht werden. Bitte erneut versuchen.",
+    "errorTemplateNotEmpty": "Die Vorlage kann nur auf eine leere Wissensbasis angewendet werden.",
+    "errorSectionLimit": "Eine Unterkunft kann höchstens 50 Bereiche haben.",
+    "errorTemplateInvalid": "Wähle eine der Vorlagen.",
+    "errorTemplateFailed": "Die Vorlage konnte nicht angewendet werden. Bitte erneut versuchen."
+  },
+  "knowledgeTemplates": {
+    "packs": {
+      "apartment": "Wohnung",
+      "house": "Haus"
+    },
+    "sections": {
+      "kitchen": "Küche",
+      "bathroom": "Badezimmer",
+      "livingRoom": "Wohnzimmer",
+      "bedroom": "Schlafzimmer",
+      "garden": "Garten",
+      "parking": "Parkplatz"
+    },
+    "items": {
+      "wifi": {
+        "title": "WLAN",
+        "body": "Das WLAN-Passwort wird auf der WLAN-Kachel dieses Guides angezeigt.",
+        "steps": "Öffne die WLAN-Kachel in diesem Guide.\nScanne den QR-Code oder tippe auf Verbinden.\nDas Passwort bleibt im sicheren Speicher der Unterkunft."
+      },
+      "trash": {
+        "title": "Müllabfuhr",
+        "body": "Stelle die Tonnen am Abend vor der Abholung raus."
+      },
+      "heatingApartment": {
+        "title": "Heizung",
+        "name": "Thermostat",
+        "body": "Stelle die Temperatur über das Thermostat an der Wohnzimmerwand ein."
+      },
+      "heatingHouse": {
+        "title": "Heizung",
+        "name": "Heizkessel",
+        "body": "Der Heizkessel befindet sich im Hauswirtschaftsraum; stelle die Temperatur über den Wandregler ein."
+      },
+      "checkout": {
+        "title": "Check-out",
+        "body": "Bitte hinterlasse die Unterkunft so, wie du sie vorgefunden hast.",
+        "steps": "Bringe den Müll raus.\nRäume die Spülmaschine ein und starte sie.\nLass die Schlüssel auf dem Tisch liegen.\nSchließe die Tür hinter dir ab."
+      },
+      "rules": {
+        "title": "Hausregeln",
+        "body": "Rauchen im Haus ist nicht erlaubt.\nRuhezeiten: 22:00–08:00 Uhr.\nKeine Partys oder Veranstaltungen."
+      },
+      "emergency": {
+        "title": "Notrufnummer",
+        "body": "Wähle 112 für medizinische, Feuerwehr- oder Polizeinotfälle."
+      },
+      "trashBins": {
+        "title": "Mülltonnen",
+        "item": "Müll- und Recyclingtonnen",
+        "location": "Im Gartenschuppen, links neben dem Tor.",
+        "body": "Benutze die blaue Tonne für Recycling und die graue für Restmüll."
+      }
     }
   }
 }

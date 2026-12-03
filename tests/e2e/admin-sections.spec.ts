@@ -79,12 +79,26 @@ test.describe("section management", () => {
     const kitchenHandle = insideList(page).getByRole("button", {
       name: /reorder kitchen/i,
     });
-    await kitchenHandle.press("Space");
-    // Give the keyboard sensor a beat to bind its move/end listeners.
-    await page.waitForTimeout(150);
+    // Wait on the dnd-kit live-region announcements instead of fixed
+    // sleeps: each key is only sent once the previous step registered, so
+    // a slow dev server in CI can't swallow a key. The pickup is retried
+    // because Space can land before the handle's listeners are attached.
+    // dnd-kit replaces "Picked up" with "over position 1" right away, so
+    // any announcement naming Kitchen means the drag has started.
+    const liveRegion = page.locator('[id^="DndLiveRegion"]');
+    await expect(async () => {
+      const announced = await liveRegion
+        .textContent({ timeout: 1_000 })
+        .catch(() => "");
+      if (!/kitchen/i.test(announced ?? "")) {
+        await kitchenHandle.press("Space");
+      }
+      await expect(liveRegion).toContainText(/kitchen/i, { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     await page.keyboard.press("ArrowDown");
-    await page.waitForTimeout(150);
+    await expect(liveRegion).toContainText(/kitchen is over position 2/i);
     await page.keyboard.press("Space");
+    await expect(liveRegion).toContainText(/kitchen dropped at position 2/i);
     // The drop saves right away; handles stay disabled while saving.
     await expect(kitchenHandle).toBeEnabled();
     await expectSectionNames(insideList(page), [/Bedroom/, /Kitchen/]);

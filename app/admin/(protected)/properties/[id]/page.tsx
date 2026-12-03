@@ -22,6 +22,7 @@ async function EditPropertyContent({
   if (!property) notFound();
   const t = await getTranslations("properties");
   const tSections = await getTranslations("sections");
+  const tKnowledge = await getTranslations("knowledge");
   const timeZones = Intl.supportedValuesOf("timeZone");
   if (!timeZones.includes(property.timezone)) {
     timeZones.push(property.timezone);
@@ -30,12 +31,20 @@ async function EditPropertyContent({
     <div className="w-full max-w-sm">
       <h1 className="text-2xl font-semibold">{t("editTitle")}</h1>
       <p className="text-muted-foreground mt-1 text-sm">{property.name}</p>
-      <Link
-        href={`/admin/properties/${property.id}/sections`}
-        className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
-      >
-        {tSections("title")}
-      </Link>
+      <div className="mt-4 flex items-center gap-4">
+        <Link
+          href={`/admin/properties/${property.id}/sections`}
+          className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+        >
+          {tSections("title")}
+        </Link>
+        <Link
+          href={`/admin/properties/${property.id}/knowledge`}
+          className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+        >
+          {tKnowledge("title")}
+        </Link>
+      </div>
       <PropertyForm property={property} timeZones={timeZones} />
       <WifiPasswordField
         propertyId={property.id}
