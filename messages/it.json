@@ -406,5 +406,17 @@
     "errorCreateFailed": "Non siamo riusciti a creare il soggiorno. Riprova.",
     "errorRegenerateFailed": "Non siamo riusciti a rigenerare il codice. Riprova.",
     "errorRevokeFailed": "Non siamo riusciti a revocare il soggiorno. Riprova."
+  },
+  "guestTeaser": {
+    "coverAlt": "Foto di copertina di {name}",
+    "codeLabel": "Codice del soggiorno",
+    "submit": "Apri la mia guida",
+    "submitting": "Verifica in corso…",
+    "errorInvalidFormat": "Inserisci il codice a 6 cifre",
+    "errorInvalidCode": "Questo codice non è corretto. Controllalo e riprova.",
+    "errorLocked": "Troppi tentativi. Riprova tra {minutes} min.",
+    "errorGeneric": "Qualcosa è andato storto, riprova",
+    "privacyNotice": "Usiamo il tuo codice solo per darti accesso a questa guida durante il soggiorno. I dati personali legati al soggiorno (nome, telefono, messaggi della chat) vengono anonimizzati 30 giorni dopo il check-out. Non serve un account.",
+    "unlocked": "Sei dentro — benvenuto!"
   }
 }

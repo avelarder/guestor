@@ -406,5 +406,17 @@
     "errorCreateFailed": "We could not create the stay. Please try again.",
     "errorRegenerateFailed": "We could not regenerate the code. Please try again.",
     "errorRevokeFailed": "We could not revoke the stay. Please try again."
+  },
+  "guestTeaser": {
+    "coverAlt": "Cover photo of {name}",
+    "codeLabel": "Stay code",
+    "submit": "Unlock my guide",
+    "submitting": "Checking…",
+    "errorInvalidFormat": "Enter the 6-digit code",
+    "errorInvalidCode": "That code is not right. Check it and try again.",
+    "errorLocked": "Too many attempts. Try again in {minutes} min.",
+    "errorGeneric": "Something went wrong, try again",
+    "privacyNotice": "We only use your code to give you access to this guide during your stay. Personal data linked to the stay (name, phone, chat messages) is anonymized 30 days after checkout. No account needed.",
+    "unlocked": "You're in — welcome!"
   }
 }

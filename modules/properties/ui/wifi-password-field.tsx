@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import {
   clearWifiPassword,
@@ -24,6 +25,7 @@ export function WifiPasswordField({
   const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState(initialState);
   const [pending, startTransition] = useTransition();
+  const hydrated = useHydrated();
   const [hasPassword, setHasPassword] = useState(hasPasswordProp);
   const [editing, setEditing] = useState(!hasPasswordProp);
 
@@ -115,7 +117,7 @@ export function WifiPasswordField({
           <Button
             type="submit"
             className="min-h-11 flex-1"
-            disabled={pending}
+            disabled={pending || !hydrated}
             onClick={(event) => {
               event.preventDefault();
               submit(false);

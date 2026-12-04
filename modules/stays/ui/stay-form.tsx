@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 
 import { createStay, type StayFormState } from "../actions";
@@ -63,6 +64,7 @@ export function StayForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState(initialState);
   const [pending, startTransition] = useTransition();
+  const hydrated = useHydrated();
   const [guestPhone, setGuestPhone] = useState<string | null>(null);
   const [dates, setDates] = useState<{ checkIn: string; checkOut: string }>({
     checkIn: "",
@@ -187,7 +189,11 @@ export function StayForm({
           {...fieldProps("guest_phone")}
         />
       </Field>
-      <Button type="submit" className="min-h-11 w-full" disabled={pending}>
+      <Button
+        type="submit"
+        className="min-h-11 w-full"
+        disabled={pending || !hydrated}
+      >
         {pending ? t("creating") : t("create")}
       </Button>
     </form>

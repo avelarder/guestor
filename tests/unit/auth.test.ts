@@ -28,17 +28,71 @@ import {
   verifyGuestSession,
 } from "@/lib/auth";
 
-describe("auth stubs", () => {
-  it("signGuestSession throws Not implemented", async () => {
-    await expect(
-      signGuestSession({ stayId: "s", propertyId: "p", expiresAt: 0 }),
-    ).rejects.toThrow("Not implemented");
+describe("guest session tokens", () => {
+  const payload = {
+    propertyId: "11111111-1111-4111-8111-111111111111",
+    stayId: "22222222-2222-4222-8222-222222222222",
+    sessionId: "33333333-3333-4333-8333-333333333333",
+    expiresAt: Date.now() + 60_000,
+  };
+
+  it("round trips all claims", async () => {
+    const token = await signGuestSession(payload);
+    const result = await verifyGuestSession(token);
+    expect(result).toMatchObject({
+      propertyId: payload.propertyId,
+      stayId: payload.stayId,
+      sessionId: payload.sessionId,
+    });
+    expect(result?.expiresAt).toBe(Math.floor(payload.expiresAt / 1000) * 1000);
   });
 
-  it("verifyGuestSession throws Not implemented", async () => {
-    await expect(verifyGuestSession("token")).rejects.toThrow(
-      "Not implemented",
-    );
+  it("returns null for a tampered token", async () => {
+    const token = await signGuestSession(payload);
+    const tampered = `${token.slice(0, -2)}xx`;
+    await expect(verifyGuestSession(tampered)).resolves.toBeNull();
+  });
+
+  it("returns null for a token signed with a different secret", async () => {
+    const { SignJWT } = await import("jose");
+    const token = await new SignJWT({
+      property_id: payload.propertyId,
+      stay_id: payload.stayId,
+      session_id: payload.sessionId,
+    })
+      .setProtectedHeader({ alg: "HS256" })
+      .setExpirationTime(Math.floor(payload.expiresAt / 1000))
+      .sign(new TextEncoder().encode("a-different-secret-with-32+chars!"));
+    await expect(verifyGuestSession(token)).resolves.toBeNull();
+  });
+
+  it("returns null for an expired token", async () => {
+    const token = await signGuestSession({
+      ...payload,
+      expiresAt: Date.now() - 60_000,
+    });
+    await expect(verifyGuestSession(token)).resolves.toBeNull();
+  });
+
+  it("throws when the secret is shorter than 32 characters", async () => {
+    const envModule = await import("@/lib/env");
+    const original = envModule.env.GUEST_SESSION_SECRET;
+    Object.defineProperty(envModule.env, "GUEST_SESSION_SECRET", {
+      value: "too-short",
+      configurable: true,
+    });
+    try {
+      await expect(signGuestSession(payload)).rejects.toThrow(/32/);
+      const token = await new (await import("jose")).SignJWT({ a: 1 })
+        .setProtectedHeader({ alg: "HS256" })
+        .sign(new TextEncoder().encode(original));
+      await expect(verifyGuestSession(token)).rejects.toThrow(/32/);
+    } finally {
+      Object.defineProperty(envModule.env, "GUEST_SESSION_SECRET", {
+        value: original,
+        configurable: true,
+      });
+    }
   });
 });
 

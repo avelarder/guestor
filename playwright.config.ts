@@ -31,6 +31,19 @@ export default defineConfig({
       // need a test-only pepper. Never use this value outside e2e.
       STAY_CODE_PEPPER:
         process.env.STAY_CODE_PEPPER ?? "e2e-only-stay-code-pepper",
+      // Test-only secret (32+ chars) for signing guest session JWTs.
+      GUEST_SESSION_SECRET:
+        process.env.GUEST_SESSION_SECRET ??
+        "e2e-only-guest-session-secret-0123456789abcdef",
+      // e2e exercises the in-memory rate limiter (no Upstash in CI/local).
+      UPSTASH_REDIS_REST_URL:
+        process.env.E2E_UPSTASH === "1"
+          ? (process.env.UPSTASH_REDIS_REST_URL ?? "")
+          : "",
+      UPSTASH_REDIS_REST_TOKEN:
+        process.env.E2E_UPSTASH === "1"
+          ? (process.env.UPSTASH_REDIS_REST_TOKEN ?? "")
+          : "",
       ...supabaseEnv,
     },
   },

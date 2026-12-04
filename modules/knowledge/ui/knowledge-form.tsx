@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 import type { Section } from "@/modules/sections/schema";
 
 import {
@@ -307,6 +308,7 @@ export function KnowledgeForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState(initialState);
   const [pending, startTransition] = useTransition();
+  const hydrated = useHydrated();
 
   const isEdit = item !== undefined;
   const errors = state.fieldErrors ?? {};
@@ -463,7 +465,7 @@ export function KnowledgeForm({
       <Button
         type="submit"
         className="min-h-11 w-full text-base"
-        disabled={pending}
+        disabled={pending || !hydrated}
         onClick={(event) => {
           event.preventDefault();
           submit();

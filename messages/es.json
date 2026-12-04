@@ -406,5 +406,17 @@
     "errorCreateFailed": "No pudimos crear la estancia. Inténtalo de nuevo.",
     "errorRegenerateFailed": "No pudimos regenerar el código. Inténtalo de nuevo.",
     "errorRevokeFailed": "No pudimos revocar la estancia. Inténtalo de nuevo."
+  },
+  "guestTeaser": {
+    "coverAlt": "Foto de portada de {name}",
+    "codeLabel": "Código de estancia",
+    "submit": "Abrir mi guía",
+    "submitting": "Comprobando…",
+    "errorInvalidFormat": "Introduce el código de 6 dígitos",
+    "errorInvalidCode": "Ese código no es correcto. Revísalo e inténtalo de nuevo.",
+    "errorLocked": "Demasiados intentos. Inténtalo de nuevo en {minutes} min.",
+    "errorGeneric": "Algo salió mal, inténtalo de nuevo",
+    "privacyNotice": "Solo usamos tu código para darte acceso a esta guía durante tu estancia. Los datos personales vinculados a la estancia (nombre, teléfono, mensajes del chat) se anonimizan 30 días después del check-out. No necesitas una cuenta.",
+    "unlocked": "¡Ya estás dentro, bienvenido!"
   }
 }

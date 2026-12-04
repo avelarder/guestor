@@ -406,5 +406,17 @@
     "errorCreateFailed": "Não conseguimos criar a estadia. Tenta de novo.",
     "errorRegenerateFailed": "Não conseguimos regenerar o código. Tenta de novo.",
     "errorRevokeFailed": "Não conseguimos revogar a estadia. Tenta de novo."
+  },
+  "guestTeaser": {
+    "coverAlt": "Foto de capa de {name}",
+    "codeLabel": "Código da estadia",
+    "submit": "Abrir o meu guia",
+    "submitting": "A verificar…",
+    "errorInvalidFormat": "Introduza o código de 6 dígitos",
+    "errorInvalidCode": "Esse código não está correto. Verifique-o e tente novamente.",
+    "errorLocked": "Demasiadas tentativas. Tente novamente em {minutes} min.",
+    "errorGeneric": "Algo correu mal, tente novamente",
+    "privacyNotice": "Usamos o seu código apenas para lhe dar acesso a este guia durante a sua estadia. Os dados pessoais associados à estadia (nome, telefone, mensagens de chat) são anonimizados 30 dias após o check-out. Não é necessária uma conta.",
+    "unlocked": "Está dentro — bem-vindo!"
   }
 }

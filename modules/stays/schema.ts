@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+// Spaces are stripped before validation; anything else that is not exactly
+// six digits is rejected.
+export const verifyStayCodeSchema = z.object({
+  slug: z.string().min(1),
+  code: z
+    .string()
+    .transform((value) => value.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{6}$/)),
+});
+
 export const STAY_STATUSES = ["active", "cancelled", "expired"] as const;
 export type StayStatus = (typeof STAY_STATUSES)[number];
 

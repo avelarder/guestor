@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { revokeStay, type StayFormState } from "../actions";
 
@@ -22,6 +23,7 @@ export function RevokeStayDialog({
   const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState(initialState);
   const [pending, startTransition] = useTransition();
+  const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
 
   const submit = () => {
@@ -75,7 +77,7 @@ export function RevokeStayDialog({
           type="submit"
           variant="destructive"
           className="min-h-11"
-          disabled={pending}
+          disabled={pending || !hydrated}
           onClick={(event) => {
             event.preventDefault();
             submit();

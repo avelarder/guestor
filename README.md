@@ -61,16 +61,16 @@ Stop the local stack with `pnpm db:stop`.
 Copy `.env.example` to `.env.local`. `next.config.ts` validates the
 environment at startup (`lib/env.ts`), so these are required:
 
-| Variable                        | Local value                                                                                   |
-| ------------------------------- | --------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_APP_URL`           | `http://127.0.0.1:3000` (matches `auth.site_url` in `supabase/config.toml`)                   |
-| `NEXT_PUBLIC_SUPABASE_URL`      | `http://127.0.0.1:54321`                                                                      |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `anon` key from `pnpm exec supabase status -o env`                                            |
-| `SUPABASE_SERVICE_ROLE_KEY`     | `service_role` key from `pnpm exec supabase status -o env`                                    |
-| `GUEST_SESSION_SECRET`          | random, e.g. `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
-| `STAY_CODE_PEPPER`              | random (same command, different value)                                                        |
-| `UPSTASH_REDIS_REST_URL`        | REST URL of a free Upstash Redis database (there is no local emulator)                        |
-| `UPSTASH_REDIS_REST_TOKEN`      | REST token of that database                                                                   |
+| Variable                        | Local value                                                                                                           |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`           | `http://127.0.0.1:3000` (matches `auth.site_url` in `supabase/config.toml`)                                           |
+| `NEXT_PUBLIC_SUPABASE_URL`      | `http://127.0.0.1:54321`                                                                                              |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `anon` key from `pnpm exec supabase status -o env`                                                                    |
+| `SUPABASE_SERVICE_ROLE_KEY`     | `service_role` key from `pnpm exec supabase status -o env`                                                            |
+| `GUEST_SESSION_SECRET`          | random, at least 32 characters, e.g. `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
+| `STAY_CODE_PEPPER`              | random (same command, different value)                                                                                |
+| `UPSTASH_REDIS_REST_URL`        | REST URL of a free Upstash Redis database (there is no local emulator)                                                |
+| `UPSTASH_REDIS_REST_TOKEN`      | REST token of that database                                                                                           |
 
 Placeholder Upstash values pass validation, but rate-limited routes fail at
 runtime. All other variables are optional for now.

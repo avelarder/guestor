@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { deleteKnowledgeItem, type DeleteKnowledgeState } from "../actions";
 
@@ -22,6 +23,7 @@ export function DeleteKnowledgeDialog({
   const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState(initialState);
   const [pending, startTransition] = useTransition();
+  const hydrated = useHydrated();
   const [confirming, setConfirming] = useState(false);
 
   const submit = () => {
@@ -63,7 +65,7 @@ export function DeleteKnowledgeDialog({
             type="submit"
             variant="destructive"
             className="min-h-11"
-            disabled={pending}
+            disabled={pending || !hydrated}
             onClick={(event) => {
               event.preventDefault();
               submit();

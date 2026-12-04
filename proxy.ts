@@ -2,6 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import {
+  GUEST_SESSION_COOKIE,
+  verifyGuestSession,
+} from "./lib/auth/guest-session";
 import { env } from "./lib/env";
 import { slugFromPathname } from "./modules/i18n/service";
 
@@ -22,6 +26,37 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   if (pathname !== "/admin" && !pathname.startsWith("/admin/")) {
+    if (!slug) {
+      // api/admin/debug/_next and extension paths: no guest guard, so the
+      // verify route's own Set-Cookie is never raced by a delete here.
+      return response;
+    }
+    // Guest guard: cheap JWT check only. Server components re-validate the
+    // session against the DB via getGuestSession on every request.
+    const token = request.cookies.get(GUEST_SESSION_COOKIE)?.value;
+    let hasValidSession = false;
+    if (token) {
+      try {
+        hasValidSession = (await verifyGuestSession(token)) !== null;
+      } catch {
+        hasValidSession = false;
+      }
+      if (!hasValidSession) {
+        response.cookies.delete(GUEST_SESSION_COOKIE);
+      }
+    }
+
+    if (pathname !== `/${slug}` && !hasValidSession) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/${slug}`;
+      url.search = "";
+      const redirectResponse = NextResponse.redirect(url);
+      if (token && !hasValidSession) {
+        redirectResponse.cookies.delete(GUEST_SESSION_COOKIE);
+      }
+      return redirectResponse;
+    }
+
     return response;
   }
 
