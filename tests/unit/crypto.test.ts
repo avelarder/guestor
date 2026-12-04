@@ -67,6 +67,17 @@ describe("hashStayCode", () => {
     }
   });
 
+  it("throws a clear error when the pepper is missing", () => {
+    envMock.STAY_CODE_PEPPER = "";
+    try {
+      expect(() => hashStayCode(propertyId, "123456")).toThrow(
+        "STAY_CODE_PEPPER is not set",
+      );
+    } finally {
+      envMock.STAY_CODE_PEPPER = "test-pepper";
+    }
+  });
+
   it("never contains the plain code", () => {
     expect(hashStayCode(propertyId, "123456")).not.toContain("123456");
   });

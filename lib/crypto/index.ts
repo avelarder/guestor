@@ -13,6 +13,9 @@ export function generateStayCode(): string {
 // The property id in the HMAC message makes the same code hash differently
 // per property, so a code can only unlock the stay it was issued for.
 export function hashStayCode(propertyId: string, code: string): string {
+  if (!env.STAY_CODE_PEPPER) {
+    throw new Error("STAY_CODE_PEPPER is not set");
+  }
   return createHmac("sha256", env.STAY_CODE_PEPPER)
     .update(`${propertyId}:${code}`)
     .digest("hex");
