@@ -15,8 +15,10 @@ import { knowledgeItemInputSchema } from "./schema";
 import { buildTemplate } from "./templates";
 import {
   MAX_KNOWLEDGE_ITEMS_PER_PROPERTY,
+  type KnowledgeSchedule,
   type KnowledgeType,
   type TemplatePackId,
+  type Weekday,
 } from "./types";
 
 export class KnowledgeItemNotFoundError extends Error {
@@ -141,4 +143,150 @@ export async function applyTemplate(
     if (code === "42501") throw new KnowledgeItemNotFoundError();
     throw error;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Schedule helpers for the guest pages (issue #13). Pure functions so they
+// are unit-tested without a database.
+// ---------------------------------------------------------------------------
+
+const WEEKDAY_INDEX: Record<Weekday, number> = {
+  MO: 1,
+  TU: 2,
+  WE: 3,
+  TH: 4,
+  FR: 5,
+  SA: 6,
+  SU: 0,
+};
+
+const tzFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function tzFormatter(timeZone: string): Intl.DateTimeFormat {
+  let fmt = tzFormatters.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    tzFormatters.set(timeZone, fmt);
+  }
+  return fmt;
+}
+
+function zonedParts(
+  instant: Date,
+  timeZone: string,
+): { year: number; month: number; day: number } {
+  const parts = tzFormatter(timeZone).formatToParts(instant);
+  const get = (type: string) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  return { year: get("year"), month: get("month"), day: get("day") };
+}
+
+// The UTC instant at which wall clock `hh:mm` occurs on the civil date
+// (year, month, day) in `timeZone`. Two fixed-point iterations settle the
+// offset even across DST transitions.
+function zonedInstant(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  timeZone: string,
+): Date {
+  const target = Date.UTC(year, month - 1, day, hour, minute);
+  let guess = target;
+  for (let i = 0; i < 2; i++) {
+    const parts = tzFormatter(timeZone)
+      .formatToParts(new Date(guess))
+      .filter((p) => p.type !== "literal");
+    const values = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+    const asUtc = Date.UTC(
+      Number(values.year),
+      Number(values.month) - 1,
+      Number(values.day),
+      Number(values.hour),
+      Number(values.minute),
+      Number(values.second),
+    );
+    guess += target - asUtc;
+  }
+  return new Date(guess);
+}
+
+// Next instant at or after `now` matching the schedule in `timeZone`.
+// Returns null when nothing matches within a year (should not happen for a
+// schema-valid schedule, which always has times).
+export function nextOccurrence(
+  schedule: KnowledgeSchedule,
+  now: Date,
+  timeZone: string,
+): Date | null {
+  if (schedule.times.length === 0) return null;
+  const days = new Set(
+    schedule.freq === "weekly"
+      ? (schedule.by_day ?? []).map((d) => WEEKDAY_INDEX[d])
+      : [0, 1, 2, 3, 4, 5, 6],
+  );
+  if (days.size === 0) return null;
+
+  const start = zonedParts(now, timeZone);
+  const sortedTimes = [...schedule.times].sort();
+  // One extra year covers a weekly schedule whose only day already passed.
+  for (let offset = 0; offset <= 370; offset++) {
+    const date = new Date(
+      Date.UTC(start.year, start.month - 1, start.day + offset),
+    );
+    if (!days.has(date.getUTCDay())) continue;
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth() + 1;
+    const day = date.getUTCDate();
+    for (const time of sortedTimes) {
+      const [hour = "0", minute = "0"] = time.split(":");
+      const instant = zonedInstant(
+        year,
+        month,
+        day,
+        Number(hour),
+        Number(minute),
+        timeZone,
+      );
+      if (instant.getTime() >= now.getTime()) return instant;
+    }
+  }
+  return null;
+}
+
+const REFERENCE_MONDAY_UTC = Date.UTC(2024, 0, 1); // 2024-01-01 was a Monday
+
+function weekdayName(weekday: Weekday, locale: string): string {
+  const jsDay = WEEKDAY_INDEX[weekday];
+  // Shift the reference Monday to the wanted weekday; Sunday wraps forward.
+  const offset = jsDay === 0 ? 6 : jsDay - 1;
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    timeZone: "UTC",
+  }).format(new Date(REFERENCE_MONDAY_UTC + offset * 86_400_000));
+}
+
+// Human-readable recurrence, localized via Intl. Weekly schedules list the
+// localized weekday names; daily schedules return the times only (the caller
+// wraps them in its translated "every day" label).
+export function formatRecurrence(
+  schedule: KnowledgeSchedule,
+  locale: string,
+): string {
+  const times = [...schedule.times].sort().join(", ");
+  if (schedule.freq === "daily") return times;
+  const days = (schedule.by_day ?? [])
+    .map((d) => weekdayName(d, locale))
+    .join(", ");
+  return `${days} · ${times}`;
 }

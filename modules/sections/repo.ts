@@ -142,3 +142,25 @@ export async function listGuestSections(
   if (error) throw error;
   return (data ?? []).map((row) => toSection(row as SectionRow));
 }
+
+// Single-section guest read (issue #13): UUID-checked, property-scoped,
+// deleted_at-aware. Returns null when the section is not part of the
+// property; the page turns that into a 404.
+export async function getGuestSection(
+  propertyId: string,
+  sectionId: string,
+): Promise<Section | null> {
+  if (!UUID_PATTERN.test(propertyId) || !UUID_PATTERN.test(sectionId)) {
+    return null;
+  }
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from("sections")
+    .select(SECTION_COLUMNS)
+    .eq("id", sectionId)
+    .eq("property_id", propertyId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toSection(data as SectionRow) : null;
+}

@@ -22,6 +22,12 @@ export const SUPABASE_URL = envOrDotEnv(
 );
 export const SERVICE_ROLE_KEY = envOrDotEnv("SUPABASE_SERVICE_ROLE_KEY", "");
 
+// Direct Postgres access for seeds PostgREST cannot reach (Vault secrets).
+export const DB_URL = envOrDotEnv(
+  "DB_URL",
+  "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
+);
+
 type MailpitMessage = { ID: string; To: { Address: string }[] };
 
 export async function fetchMagicLink(email: string): Promise<string> {
