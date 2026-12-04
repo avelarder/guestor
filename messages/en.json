@@ -117,7 +117,8 @@
     "sections": "Sections",
     "templateLabel": "Start from template",
     "templateNone": "None",
-    "knowledge": "Knowledge"
+    "knowledge": "Knowledge",
+    "stays": "Stays"
   },
   "sections": {
     "title": "Sections",
@@ -355,5 +356,55 @@
         "body": "Use the blue bin for recycling and the grey bin for general waste."
       }
     }
+  },
+  "stays": {
+    "title": "Stays",
+    "newTitle": "New stay",
+    "addStay": "New stay",
+    "emptyTitle": "No stays yet.",
+    "emptyDescription": "Create a stay to give your guest an access code.",
+    "guestFallback": "Guest",
+    "checkInLabel": "Check-in",
+    "checkOutLabel": "Check-out",
+    "guestNameLabel": "Guest name (optional)",
+    "guestPhoneLabel": "Guest phone (optional)",
+    "guestPhoneHint": "Include the country code, e.g. +34600123456.",
+    "create": "Create stay",
+    "creating": "Creating…",
+    "done": "Done",
+    "codeTitle": "Guest code",
+    "codeDescription": "Share this code with your guest. It is shown only once.",
+    "codeLabel": "Guest access code",
+    "copyCode": "Copy code",
+    "copied": "Copied",
+    "shareWhatsApp": "Share via WhatsApp",
+    "whatsappMessage": "Hello! Here is your access code for {property}: {code}. Open {url} and enter it to see your guide. Check-in {checkIn}, check-out {checkOut}.",
+    "status": {
+      "active": "Active",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "datesLabel": "{checkIn} – {checkOut}",
+    "regenerateButton": "New code",
+    "regenerateTitle": "Regenerate code",
+    "regenerateDescription": "Guests who are signed in must enter the new code. The old code stops working.",
+    "regenerateConfirmButton": "Yes, regenerate",
+    "revokeButton": "Revoke",
+    "revokeTitle": "Revoke stay",
+    "revokeDescription": "Revoking ends guest access immediately. This cannot be undone.",
+    "revokeConfirmButton": "Yes, revoke",
+    "cancel": "Cancel",
+    "errorCheckInInvalid": "Enter a valid check-in date.",
+    "errorCheckOutInvalid": "Enter a valid check-out date.",
+    "errorCheckOutAfterCheckIn": "Check-out must be after check-in.",
+    "errorNightsMax": "A stay can be at most 365 nights.",
+    "errorGuestNameTooLong": "Guest name must be 100 characters or fewer.",
+    "errorPhoneInvalid": "Enter a valid phone number.",
+    "errorStayInvalid": "The stay details are not valid. Check the dates and try again.",
+    "errorCodeCollision": "We could not generate a unique code. Please try again.",
+    "errorNotFound": "Stay not found.",
+    "errorCreateFailed": "We could not create the stay. Please try again.",
+    "errorRegenerateFailed": "We could not regenerate the code. Please try again.",
+    "errorRevokeFailed": "We could not revoke the stay. Please try again."
   }
 }

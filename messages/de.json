@@ -117,7 +117,8 @@
     "sections": "Bereiche",
     "templateLabel": "Mit Vorlage starten",
     "templateNone": "Keine",
-    "knowledge": "Wissen"
+    "knowledge": "Wissen",
+    "stays": "Aufenthalte"
   },
   "sections": {
     "title": "Bereiche",
@@ -355,5 +356,55 @@
         "body": "Benutze die blaue Tonne für Recycling und die graue für Restmüll."
       }
     }
+  },
+  "stays": {
+    "title": "Aufenthalte",
+    "newTitle": "Neuer Aufenthalt",
+    "addStay": "Neuer Aufenthalt",
+    "emptyTitle": "Noch keine Aufenthalte.",
+    "emptyDescription": "Erstelle einen Aufenthalt, um deinem Gast einen Zugangscode zu geben.",
+    "guestFallback": "Gast",
+    "checkInLabel": "Check-in",
+    "checkOutLabel": "Check-out",
+    "guestNameLabel": "Name des Gastes (optional)",
+    "guestPhoneLabel": "Telefonnummer des Gastes (optional)",
+    "guestPhoneHint": "Mit Ländervorwahl, z. B. +4915123456789.",
+    "create": "Aufenthalt erstellen",
+    "creating": "Wird erstellt…",
+    "done": "Fertig",
+    "codeTitle": "Gast-Code",
+    "codeDescription": "Teile diesen Code mit deinem Gast. Er wird nur einmal angezeigt.",
+    "codeLabel": "Zugangscode des Gastes",
+    "copyCode": "Code kopieren",
+    "copied": "Kopiert",
+    "shareWhatsApp": "Per WhatsApp teilen",
+    "whatsappMessage": "Hallo! Hier ist dein Zugangscode für {property}: {code}. Öffne {url} und gib ihn ein, um deinen Guide zu sehen. Check-in {checkIn}, Check-out {checkOut}.",
+    "status": {
+      "active": "Aktiv",
+      "cancelled": "Storniert",
+      "expired": "Abgelaufen"
+    },
+    "datesLabel": "{checkIn} – {checkOut}",
+    "regenerateButton": "Neuer Code",
+    "regenerateTitle": "Code neu generieren",
+    "regenerateDescription": "Angemeldete Gäste müssen den neuen Code eingeben. Der alte Code funktioniert nicht mehr.",
+    "regenerateConfirmButton": "Ja, neu generieren",
+    "revokeButton": "Widerrufen",
+    "revokeTitle": "Aufenthalt widerrufen",
+    "revokeDescription": "Widerrufen beendet den Gastzugang sofort. Das kann nicht rückgängig gemacht werden.",
+    "revokeConfirmButton": "Ja, widerrufen",
+    "cancel": "Abbrechen",
+    "errorCheckInInvalid": "Gib ein gültiges Check-in-Datum ein.",
+    "errorCheckOutInvalid": "Gib ein gültiges Check-out-Datum ein.",
+    "errorCheckOutAfterCheckIn": "Der Check-out muss nach dem Check-in liegen.",
+    "errorNightsMax": "Ein Aufenthalt darf höchstens 365 Nächte umfassen.",
+    "errorGuestNameTooLong": "Der Name des Gastes darf höchstens 100 Zeichen haben.",
+    "errorPhoneInvalid": "Gib eine gültige Telefonnummer ein.",
+    "errorStayInvalid": "Die Aufenthaltsdaten sind ungültig. Prüfe die Daten und versuche es erneut.",
+    "errorCodeCollision": "Wir konnten keinen eindeutigen Code erzeugen. Bitte versuche es erneut.",
+    "errorNotFound": "Aufenthalt nicht gefunden.",
+    "errorCreateFailed": "Der Aufenthalt konnte nicht erstellt werden. Bitte versuche es erneut.",
+    "errorRegenerateFailed": "Der Code konnte nicht neu generiert werden. Bitte versuche es erneut.",
+    "errorRevokeFailed": "Der Aufenthalt konnte nicht widerrufen werden. Bitte versuche es erneut."
   }
 }

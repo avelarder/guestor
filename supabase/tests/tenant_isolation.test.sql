@@ -173,8 +173,8 @@ insert into public.stays (
   status
 )
 values
-  ('a0000000-0000-0000-0000-000000000016', 'a0000000-0000-0000-0000-000000000010', 'hash-a', now() - interval '1 day', now() + interval '2 days', 'manual', 'active'),
-  ('b0000000-0000-0000-0000-000000000016', 'b0000000-0000-0000-0000-000000000010', 'hash-b', now() - interval '1 day', now() + interval '2 days', 'manual', 'active');
+  ('a0000000-0000-0000-0000-000000000016', 'a0000000-0000-0000-0000-000000000010', repeat('a', 64), now() - interval '1 day', now() + interval '2 days', 'manual', 'active'),
+  ('b0000000-0000-0000-0000-000000000016', 'b0000000-0000-0000-0000-000000000010', repeat('b', 64), now() - interval '1 day', now() + interval '2 days', 'manual', 'active');
 
 insert into public.ical_feeds (id, property_id, url_secret_id, provider)
 values
@@ -452,11 +452,11 @@ select results_eq(
   $$values (0)$$,
   'translations: update of B rows affects 0 rows'
 );
-select results_eq(
-  $$with u as (update public.stays set guest_name = 'x' where property_id = 'b0000000-0000-0000-0000-000000000010' returning 1)
-    select count(*)::int from u$$,
-  $$values (0)$$,
-  'stays: update of B rows affects 0 rows'
+select throws_ok(
+  $$update public.stays set guest_name = 'x' where property_id = 'b0000000-0000-0000-0000-000000000010'$$,
+  '42501',
+  null,
+  'stays: direct update denied; all writes go through the stay RPCs'
 );
 select results_eq(
   $$with u as (update public.ical_feeds set last_error = 'x' where property_id = 'b0000000-0000-0000-0000-000000000010' returning 1)

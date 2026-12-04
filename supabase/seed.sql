@@ -89,7 +89,7 @@ insert into public.stays (
 values (
   '00000000-0000-0000-0000-000000000106',
   '00000000-0000-0000-0000-000000000101',
-  'placeholder-hash-replaced-in-11',
+  repeat('0', 64),
   now() - interval '1 day',
   now() + interval '3 days',
   'Demo Guest',

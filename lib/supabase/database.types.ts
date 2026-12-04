@@ -915,10 +915,26 @@ export type Database = {
         Args: { p_items: Json; p_property_id: string; p_sections: Json };
         Returns: undefined;
       };
+      create_stay: {
+        Args: {
+          p_check_in: string;
+          p_check_out: string;
+          p_code_hash: string;
+          p_guest_name: string;
+          p_guest_phone: string;
+          p_property_id: string;
+        };
+        Returns: string;
+      };
+      regenerate_stay_code: {
+        Args: { p_code_hash: string; p_stay_id: string };
+        Returns: undefined;
+      };
       reorder_sections: {
         Args: { p_property_id: string; p_section_ids: string[] };
         Returns: undefined;
       };
+      revoke_stay: { Args: { p_stay_id: string }; Returns: undefined };
       set_property_wifi_password: {
         Args: { p_password: string; p_property_id: string };
         Returns: undefined;

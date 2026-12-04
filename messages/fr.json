@@ -117,7 +117,8 @@
     "sections": "Sections",
     "templateLabel": "Partir d'un modèle",
     "templateNone": "Aucun",
-    "knowledge": "Connaissances"
+    "knowledge": "Connaissances",
+    "stays": "Séjours"
   },
   "sections": {
     "title": "Sections",
@@ -355,5 +356,55 @@
         "body": "Utilisez la poubelle bleue pour le recyclage et la grise pour les déchets généraux."
       }
     }
+  },
+  "stays": {
+    "title": "Séjours",
+    "newTitle": "Nouveau séjour",
+    "addStay": "Nouveau séjour",
+    "emptyTitle": "Aucun séjour pour le moment.",
+    "emptyDescription": "Créez un séjour pour donner à votre voyageur un code d’accès.",
+    "guestFallback": "Voyageur",
+    "checkInLabel": "Arrivée",
+    "checkOutLabel": "Départ",
+    "guestNameLabel": "Nom du voyageur (facultatif)",
+    "guestPhoneLabel": "Téléphone du voyageur (facultatif)",
+    "guestPhoneHint": "Indiquez l’indicatif du pays, p. ex. +33600123456.",
+    "create": "Créer le séjour",
+    "creating": "Création…",
+    "done": "Terminé",
+    "codeTitle": "Code du voyageur",
+    "codeDescription": "Partagez ce code avec votre voyageur. Il n’est affiché qu’une seule fois.",
+    "codeLabel": "Code d’accès du voyageur",
+    "copyCode": "Copier le code",
+    "copied": "Copié",
+    "shareWhatsApp": "Partager via WhatsApp",
+    "whatsappMessage": "Bonjour ! Voici votre code d’accès pour {property} : {code}. Ouvrez {url} et saisissez-le pour voir votre guide. Arrivée {checkIn}, départ {checkOut}.",
+    "status": {
+      "active": "Actif",
+      "cancelled": "Annulé",
+      "expired": "Expiré"
+    },
+    "datesLabel": "{checkIn} – {checkOut}",
+    "regenerateButton": "Nouveau code",
+    "regenerateTitle": "Régénérer le code",
+    "regenerateDescription": "Les voyageurs connectés devront saisir le nouveau code. L’ancien code cesse de fonctionner.",
+    "regenerateConfirmButton": "Oui, régénérer",
+    "revokeButton": "Révoquer",
+    "revokeTitle": "Révoquer le séjour",
+    "revokeDescription": "La révocation met fin à l’accès du voyageur immédiatement. Cette action est irréversible.",
+    "revokeConfirmButton": "Oui, révoquer",
+    "cancel": "Annuler",
+    "errorCheckInInvalid": "Saisissez une date d’arrivée valide.",
+    "errorCheckOutInvalid": "Saisissez une date de départ valide.",
+    "errorCheckOutAfterCheckIn": "Le départ doit être après l’arrivée.",
+    "errorNightsMax": "Un séjour peut durer au maximum 365 nuits.",
+    "errorGuestNameTooLong": "Le nom du voyageur doit faire 100 caractères ou moins.",
+    "errorPhoneInvalid": "Saisissez un numéro de téléphone valide.",
+    "errorStayInvalid": "Les informations du séjour ne sont pas valides. Vérifiez les dates et réessayez.",
+    "errorCodeCollision": "Impossible de générer un code unique. Veuillez réessayer.",
+    "errorNotFound": "Séjour introuvable.",
+    "errorCreateFailed": "Impossible de créer le séjour. Veuillez réessayer.",
+    "errorRegenerateFailed": "Impossible de régénérer le code. Veuillez réessayer.",
+    "errorRevokeFailed": "Impossible de révoquer le séjour. Veuillez réessayer."
   }
 }

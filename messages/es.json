@@ -117,7 +117,8 @@
     "sections": "Secciones",
     "templateLabel": "Empezar desde una plantilla",
     "templateNone": "Ninguna",
-    "knowledge": "Conocimiento"
+    "knowledge": "Conocimiento",
+    "stays": "Estancias"
   },
   "sections": {
     "title": "Secciones",
@@ -355,5 +356,55 @@
         "body": "Usa el cubo azul para reciclaje y el gris para residuos generales."
       }
     }
+  },
+  "stays": {
+    "title": "Estancias",
+    "newTitle": "Nueva estancia",
+    "addStay": "Nueva estancia",
+    "emptyTitle": "Aún no hay estancias.",
+    "emptyDescription": "Crea una estancia para dar a tu huésped un código de acceso.",
+    "guestFallback": "Huésped",
+    "checkInLabel": "Llegada",
+    "checkOutLabel": "Salida",
+    "guestNameLabel": "Nombre del huésped (opcional)",
+    "guestPhoneLabel": "Teléfono del huésped (opcional)",
+    "guestPhoneHint": "Incluye el prefijo del país, p. ej. +34600123456.",
+    "create": "Crear estancia",
+    "creating": "Creando…",
+    "done": "Listo",
+    "codeTitle": "Código del huésped",
+    "codeDescription": "Comparte este código con tu huésped. Solo se muestra una vez.",
+    "codeLabel": "Código de acceso del huésped",
+    "copyCode": "Copiar código",
+    "copied": "Copiado",
+    "shareWhatsApp": "Compartir por WhatsApp",
+    "whatsappMessage": "¡Hola! Aquí tienes tu código de acceso para {property}: {code}. Abre {url} e introdúcelo para ver tu guía. Llegada {checkIn}, salida {checkOut}.",
+    "status": {
+      "active": "Activa",
+      "cancelled": "Cancelada",
+      "expired": "Caducada"
+    },
+    "datesLabel": "{checkIn} – {checkOut}",
+    "regenerateButton": "Nuevo código",
+    "regenerateTitle": "Regenerar código",
+    "regenerateDescription": "Los huéspedes con sesión iniciada tendrán que introducir el nuevo código. El código anterior deja de funcionar.",
+    "regenerateConfirmButton": "Sí, regenerar",
+    "revokeButton": "Revocar",
+    "revokeTitle": "Revocar estancia",
+    "revokeDescription": "Revocar termina el acceso del huésped de inmediato. No se puede deshacer.",
+    "revokeConfirmButton": "Sí, revocar",
+    "cancel": "Cancelar",
+    "errorCheckInInvalid": "Introduce una fecha de llegada válida.",
+    "errorCheckOutInvalid": "Introduce una fecha de salida válida.",
+    "errorCheckOutAfterCheckIn": "La salida debe ser posterior a la llegada.",
+    "errorNightsMax": "Una estancia puede tener como máximo 365 noches.",
+    "errorGuestNameTooLong": "El nombre del huésped debe tener 100 caracteres o menos.",
+    "errorPhoneInvalid": "Introduce un número de teléfono válido.",
+    "errorStayInvalid": "Los datos de la estancia no son válidos. Revisa las fechas e inténtalo de nuevo.",
+    "errorCodeCollision": "No pudimos generar un código único. Inténtalo de nuevo.",
+    "errorNotFound": "Estancia no encontrada.",
+    "errorCreateFailed": "No pudimos crear la estancia. Inténtalo de nuevo.",
+    "errorRegenerateFailed": "No pudimos regenerar el código. Inténtalo de nuevo.",
+    "errorRevokeFailed": "No pudimos revocar la estancia. Inténtalo de nuevo."
   }
 }

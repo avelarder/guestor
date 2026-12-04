@@ -74,7 +74,7 @@ insert into public.stays (id, property_id, code_hash, check_in, check_out)
 values (
   'c0000000-0000-0000-0000-000000000013',
   'c0000000-0000-0000-0000-000000000010',
-  'hash-c',
+  repeat('c', 64),
   now() - interval '1 day',
   now() + interval '2 days'
 );
@@ -95,7 +95,7 @@ select throws_ok(
 -- 2. Active code_hash is unique per property.
 select throws_ok(
   $$insert into public.stays (property_id, code_hash, check_in, check_out)
-    values ('c0000000-0000-0000-0000-000000000010', 'hash-c', now(), now() + interval '1 day')$$,
+    values ('c0000000-0000-0000-0000-000000000010', repeat('c', 64), now(), now() + interval '1 day')$$,
   '23505',
   null,
   'stays.code_hash is unique per property while active'
@@ -104,7 +104,7 @@ select throws_ok(
 -- 3. The same active code_hash is allowed on another property.
 select lives_ok(
   $$insert into public.stays (property_id, code_hash, check_in, check_out)
-    values ('c0000000-0000-0000-0000-000000000011', 'hash-c', now(), now() + interval '1 day')$$,
+    values ('c0000000-0000-0000-0000-000000000011', repeat('c', 64), now(), now() + interval '1 day')$$,
   'stays.code_hash may repeat on a different property'
 );
 
@@ -115,7 +115,7 @@ where id = 'c0000000-0000-0000-0000-000000000013';
 
 select lives_ok(
   $$insert into public.stays (property_id, code_hash, check_in, check_out)
-    values ('c0000000-0000-0000-0000-000000000010', 'hash-c', now(), now() + interval '1 day')$$,
+    values ('c0000000-0000-0000-0000-000000000010', repeat('c', 64), now(), now() + interval '1 day')$$,
   'stays.code_hash is reusable after the active stay is cancelled'
 );
 
@@ -230,7 +230,7 @@ select throws_ok(
 -- 14. stays.check_out must be after check_in.
 select throws_ok(
   $$insert into public.stays (property_id, code_hash, check_in, check_out)
-    values ('c0000000-0000-0000-0000-000000000010', 'hash-bad', now(), now())$$,
+    values ('c0000000-0000-0000-0000-000000000010', repeat('b', 64), now(), now())$$,
   '23514',
   null,
   'stays.check_out <= check_in is rejected'
