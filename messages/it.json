@@ -117,7 +117,8 @@
     "sections": "Sezioni",
     "templateLabel": "Parti da un modello",
     "templateNone": "Nessuno",
-    "knowledge": "Conoscenza"
+    "knowledge": "Conoscenza",
+    "stays": "Soggiorni"
   },
   "sections": {
     "title": "Sezioni",
@@ -355,5 +356,55 @@
         "body": "Usa il bidone blu per il riciclaggio e quello grigio per i rifiuti generici."
       }
     }
+  },
+  "stays": {
+    "title": "Soggiorni",
+    "newTitle": "Nuovo soggiorno",
+    "addStay": "Nuovo soggiorno",
+    "emptyTitle": "Ancora nessun soggiorno.",
+    "emptyDescription": "Crea un soggiorno per dare al tuo ospite un codice di accesso.",
+    "guestFallback": "Ospite",
+    "checkInLabel": "Check-in",
+    "checkOutLabel": "Check-out",
+    "guestNameLabel": "Nome dell’ospite (facoltativo)",
+    "guestPhoneLabel": "Telefono dell’ospite (facoltativo)",
+    "guestPhoneHint": "Includi il prefisso internazionale, es. +393312345678.",
+    "create": "Crea soggiorno",
+    "creating": "Creazione…",
+    "done": "Fatto",
+    "codeTitle": "Codice ospite",
+    "codeDescription": "Condividi questo codice con il tuo ospite. Viene mostrato una sola volta.",
+    "codeLabel": "Codice di accesso dell’ospite",
+    "copyCode": "Copia codice",
+    "copied": "Copiato",
+    "shareWhatsApp": "Condividi via WhatsApp",
+    "whatsappMessage": "Ciao! Ecco il tuo codice di accesso per {property}: {code}. Apri {url} e inseriscilo per vedere la tua guida. Check-in {checkIn}, check-out {checkOut}.",
+    "status": {
+      "active": "Attivo",
+      "cancelled": "Annullato",
+      "expired": "Scaduto"
+    },
+    "datesLabel": "{checkIn} – {checkOut}",
+    "regenerateButton": "Nuovo codice",
+    "regenerateTitle": "Rigenera codice",
+    "regenerateDescription": "Gli ospiti connessi dovranno inserire il nuovo codice. Il vecchio codice smette di funzionare.",
+    "regenerateConfirmButton": "Sì, rigenera",
+    "revokeButton": "Revoca",
+    "revokeTitle": "Revoca soggiorno",
+    "revokeDescription": "La revoca termina immediatamente l’accesso dell’ospite. Non può essere annullata.",
+    "revokeConfirmButton": "Sì, revoca",
+    "cancel": "Annulla",
+    "errorCheckInInvalid": "Inserisci una data di check-in valida.",
+    "errorCheckOutInvalid": "Inserisci una data di check-out valida.",
+    "errorCheckOutAfterCheckIn": "Il check-out deve essere dopo il check-in.",
+    "errorNightsMax": "Un soggiorno può durare al massimo 365 notti.",
+    "errorGuestNameTooLong": "Il nome dell’ospite deve avere al massimo 100 caratteri.",
+    "errorPhoneInvalid": "Inserisci un numero di telefono valido.",
+    "errorStayInvalid": "I dati del soggiorno non sono validi. Controlla le date e riprova.",
+    "errorCodeCollision": "Non siamo riusciti a generare un codice unico. Riprova.",
+    "errorNotFound": "Soggiorno non trovato.",
+    "errorCreateFailed": "Non siamo riusciti a creare il soggiorno. Riprova.",
+    "errorRegenerateFailed": "Non siamo riusciti a rigenerare il codice. Riprova.",
+    "errorRevokeFailed": "Non siamo riusciti a revocare il soggiorno. Riprova."
   }
 }

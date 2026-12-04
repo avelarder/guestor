@@ -23,6 +23,7 @@ async function EditPropertyContent({
   const t = await getTranslations("properties");
   const tSections = await getTranslations("sections");
   const tKnowledge = await getTranslations("knowledge");
+  const tStays = await getTranslations("stays");
   const timeZones = Intl.supportedValuesOf("timeZone");
   if (!timeZones.includes(property.timezone)) {
     timeZones.push(property.timezone);
@@ -43,6 +44,12 @@ async function EditPropertyContent({
           className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
         >
           {tKnowledge("title")}
+        </Link>
+        <Link
+          href={`/admin/properties/${property.id}/stays`}
+          className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+        >
+          {tStays("title")}
         </Link>
       </div>
       <PropertyForm property={property} timeZones={timeZones} />

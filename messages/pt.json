@@ -117,7 +117,8 @@
     "sections": "Secções",
     "templateLabel": "Começar a partir de um modelo",
     "templateNone": "Nenhum",
-    "knowledge": "Conhecimento"
+    "knowledge": "Conhecimento",
+    "stays": "Estadias"
   },
   "sections": {
     "title": "Secções",
@@ -355,5 +356,55 @@
         "body": "Use o caixote azul para reciclagem e o cinzento para lixo geral."
       }
     }
+  },
+  "stays": {
+    "title": "Estadias",
+    "newTitle": "Nova estadia",
+    "addStay": "Nova estadia",
+    "emptyTitle": "Ainda não há estadias.",
+    "emptyDescription": "Cria uma estadia para dar ao teu hóspede um código de acesso.",
+    "guestFallback": "Hóspede",
+    "checkInLabel": "Check-in",
+    "checkOutLabel": "Check-out",
+    "guestNameLabel": "Nome do hóspede (opcional)",
+    "guestPhoneLabel": "Telefone do hóspede (opcional)",
+    "guestPhoneHint": "Inclui o indicativo do país, p. ex. +351912345678.",
+    "create": "Criar estadia",
+    "creating": "A criar…",
+    "done": "Concluído",
+    "codeTitle": "Código do hóspede",
+    "codeDescription": "Partilha este código com o teu hóspede. É mostrado apenas uma vez.",
+    "codeLabel": "Código de acesso do hóspede",
+    "copyCode": "Copiar código",
+    "copied": "Copiado",
+    "shareWhatsApp": "Partilhar via WhatsApp",
+    "whatsappMessage": "Olá! Aqui está o teu código de acesso para {property}: {code}. Abre {url} e introduz o código para veres o teu guia. Check-in {checkIn}, check-out {checkOut}.",
+    "status": {
+      "active": "Ativa",
+      "cancelled": "Cancelada",
+      "expired": "Expirada"
+    },
+    "datesLabel": "{checkIn} – {checkOut}",
+    "regenerateButton": "Novo código",
+    "regenerateTitle": "Regenerar código",
+    "regenerateDescription": "Os hóspedes com sessão iniciada terão de introduzir o novo código. O código anterior deixa de funcionar.",
+    "regenerateConfirmButton": "Sim, regenerar",
+    "revokeButton": "Revogar",
+    "revokeTitle": "Revogar estadia",
+    "revokeDescription": "Revogar termina o acesso do hóspede imediatamente. Não pode ser anulado.",
+    "revokeConfirmButton": "Sim, revogar",
+    "cancel": "Cancelar",
+    "errorCheckInInvalid": "Introduz uma data de check-in válida.",
+    "errorCheckOutInvalid": "Introduz uma data de check-out válida.",
+    "errorCheckOutAfterCheckIn": "O check-out tem de ser depois do check-in.",
+    "errorNightsMax": "Uma estadia pode ter no máximo 365 noites.",
+    "errorGuestNameTooLong": "O nome do hóspede deve ter 100 caracteres ou menos.",
+    "errorPhoneInvalid": "Introduz um número de telefone válido.",
+    "errorStayInvalid": "Os dados da estadia não são válidos. Verifica as datas e tenta de novo.",
+    "errorCodeCollision": "Não conseguimos gerar um código único. Tenta de novo.",
+    "errorNotFound": "Estadia não encontrada.",
+    "errorCreateFailed": "Não conseguimos criar a estadia. Tenta de novo.",
+    "errorRegenerateFailed": "Não conseguimos regenerar o código. Tenta de novo.",
+    "errorRevokeFailed": "Não conseguimos revogar a estadia. Tenta de novo."
   }
 }

@@ -27,6 +27,10 @@ export default defineConfig({
       SKIP_ENV_VALIDATION: "1",
       // Magic-link PKCE cookies must live on the same host as baseURL.
       NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+      // CI has no .env.local and env validation is skipped, so stay codes
+      // need a test-only pepper. Never use this value outside e2e.
+      STAY_CODE_PEPPER:
+        process.env.STAY_CODE_PEPPER ?? "e2e-only-stay-code-pepper",
       ...supabaseEnv,
     },
   },
