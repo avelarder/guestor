@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import {
   createSection,
@@ -57,6 +58,7 @@ export function SectionForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState(initialState);
   const [pending, startTransition] = useTransition();
+  const hydrated = useHydrated();
   const [kind, setKind] = useState<SectionKind>(
     section?.kind ?? initialKind ?? "inside",
   );
@@ -159,7 +161,7 @@ export function SectionForm({
       <Button
         type="submit"
         className="min-h-11 w-full text-base"
-        disabled={pending}
+        disabled={pending || !hydrated}
         onClick={(event) => {
           event.preventDefault();
           submit();

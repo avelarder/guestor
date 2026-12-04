@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 import { localeNames, locales, type Locale } from "@/modules/i18n/schema";
 
 import {
@@ -79,6 +80,7 @@ export function PropertyForm({
   const timezoneRef = useRef<HTMLSelectElement>(null);
   const [state, setState] = useState(initialState);
   const [pending, startTransition] = useTransition();
+  const hydrated = useHydrated();
   const [slug, setSlug] = useState(property?.slug ?? "");
   const [slugWarning, setSlugWarning] = useState(false);
 
@@ -378,7 +380,7 @@ export function PropertyForm({
 
       <Button
         type="submit"
-        disabled={pending}
+        disabled={pending || !hydrated}
         className="min-h-11 w-full text-base"
         onClick={(event) => {
           event.preventDefault();

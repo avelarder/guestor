@@ -106,8 +106,12 @@ async function fillAndSubmitCode(
   page: import("@playwright/test").Page,
   code: string,
 ) {
+  // The submit button is disabled until hydration; typing before that can be
+  // wiped by hydration, so wait for it first.
+  const submit = page.getByRole("button", { name: /unlock|abrir/i });
+  await expect(submit).toBeEnabled();
   await page.getByLabel(/stay code|código|código de estancia/i).fill(code);
-  await page.getByRole("button", { name: /unlock|abrir/i }).click();
+  await submit.click();
 }
 
 test.describe("guest teaser and stay session", () => {

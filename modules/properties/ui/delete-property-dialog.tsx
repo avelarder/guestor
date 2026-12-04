@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { deleteProperty, type DeleteFormState } from "../actions";
 
@@ -20,6 +21,7 @@ export function DeletePropertyDialog({
   const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState(initialState);
   const [pending, startTransition] = useTransition();
+  const hydrated = useHydrated();
   const [confirm, setConfirm] = useState("");
 
   const confirmError = state.fieldErrors?.confirmName?.[0];
@@ -76,7 +78,7 @@ export function DeletePropertyDialog({
         type="submit"
         variant="destructive"
         className="min-h-11 w-full"
-        disabled={pending || !enabled}
+        disabled={pending || !enabled || !hydrated}
         onClick={(event) => {
           event.preventDefault();
           submit();

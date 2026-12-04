@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { updateProfile, type ProfileFormState } from "../actions";
 
@@ -20,6 +21,7 @@ export function ProfileForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState(initialState);
   const [pending, startTransition] = useTransition();
+  const hydrated = useHydrated();
 
   const submit = () => {
     const form = formRef.current;
@@ -100,7 +102,7 @@ export function ProfileForm({
       </div>
       <Button
         type="submit"
-        disabled={pending}
+        disabled={pending || !hydrated}
         className="min-h-11 w-full text-base"
         onClick={(event) => {
           event.preventDefault();

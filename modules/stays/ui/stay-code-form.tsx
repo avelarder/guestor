@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 
 const CODE_PATTERN = /^\d{6}$/;
 
@@ -21,6 +22,7 @@ export function StayCodeForm({ slug }: { slug: string }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<ErrorState | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const hydrated = useHydrated();
 
   function errorMessage(state: ErrorState): string {
     switch (state.kind) {
@@ -108,7 +110,7 @@ export function StayCodeForm({ slug }: { slug: string }) {
       )}
       <Button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || !hydrated}
         className="min-h-11 w-full text-base"
       >
         {isSubmitting ? t("submitting") : t("submit")}
