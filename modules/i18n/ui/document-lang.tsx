@@ -1,10 +1,8 @@
 "use client";
 
-import { useLocale } from "next-intl";
 import { useEffect } from "react";
 
-export function DocumentLang() {
-  const locale = useLocale();
+export function DocumentLang({ locale }: { locale: string }) {
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);

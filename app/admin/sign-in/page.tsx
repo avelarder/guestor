@@ -1,3 +1,4 @@
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -14,7 +15,9 @@ async function SignInContent({ searchParams }: Props) {
     <div className="w-full max-w-sm">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <p className="text-muted-foreground mt-1 text-sm">{t("subtitle")}</p>
-      <SignInForm error={error} next={next} />
+      <NextIntlClientProvider>
+        <SignInForm error={error} next={next} />
+      </NextIntlClientProvider>
     </div>
   );
 }
