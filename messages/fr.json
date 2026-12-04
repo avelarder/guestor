@@ -406,5 +406,17 @@
     "errorCreateFailed": "Impossible de créer le séjour. Veuillez réessayer.",
     "errorRegenerateFailed": "Impossible de régénérer le code. Veuillez réessayer.",
     "errorRevokeFailed": "Impossible de révoquer le séjour. Veuillez réessayer."
+  },
+  "guestTeaser": {
+    "coverAlt": "Photo de couverture de {name}",
+    "codeLabel": "Code de séjour",
+    "submit": "Ouvrir mon guide",
+    "submitting": "Vérification…",
+    "errorInvalidFormat": "Saisissez le code à 6 chiffres",
+    "errorInvalidCode": "Ce code n'est pas correct. Vérifiez-le et réessayez.",
+    "errorLocked": "Trop de tentatives. Réessayez dans {minutes} min.",
+    "errorGeneric": "Une erreur est survenue, réessayez",
+    "privacyNotice": "Nous utilisons votre code uniquement pour vous donner accès à ce guide pendant votre séjour. Les données personnelles liées au séjour (nom, téléphone, messages du chat) sont anonymisées 30 jours après le départ. Aucun compte n'est requis.",
+    "unlocked": "C'est bon, bienvenue !"
   }
 }

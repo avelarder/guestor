@@ -1,27 +1,40 @@
-import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-async function Slug({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const t = await getTranslations("guest");
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <h1 className="text-2xl font-semibold">{slug}</h1>
-      <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
-    </div>
-  );
-}
+import { getGuestSession } from "@/lib/auth";
+import { getTeaserPropertyBySlug } from "@/modules/stays/repo";
+import { Teaser } from "@/modules/stays/ui/teaser";
+import { UnlockedPlaceholder } from "@/modules/stays/ui/unlocked-placeholder";
 
-export default function GuestPropertyPage({
+type Params = Promise<{ slug: string }>;
+
+export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
-}) {
+  params: Params;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const property = await getTeaserPropertyBySlug(slug);
+  return { title: property?.name };
+}
+
+async function GuestContent({ params }: { params: Params }) {
+  const { slug } = await params;
+  const property = await getTeaserPropertyBySlug(slug);
+  if (!property) notFound();
+
+  const session = await getGuestSession(slug);
+  if (session) {
+    return <UnlockedPlaceholder name={property.name} />;
+  }
+  return <Teaser property={property} />;
+}
+
+export default function GuestPropertyPage({ params }: { params: Params }) {
   return (
-    <main className="flex min-h-screen items-center justify-center p-8">
-      <Suspense fallback={null}>
-        <Slug params={params} />
-      </Suspense>
-    </main>
+    <Suspense fallback={null}>
+      <GuestContent params={params} />
+    </Suspense>
   );
 }

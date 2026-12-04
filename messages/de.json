@@ -406,5 +406,17 @@
     "errorCreateFailed": "Der Aufenthalt konnte nicht erstellt werden. Bitte versuche es erneut.",
     "errorRegenerateFailed": "Der Code konnte nicht neu generiert werden. Bitte versuche es erneut.",
     "errorRevokeFailed": "Der Aufenthalt konnte nicht widerrufen werden. Bitte versuche es erneut."
+  },
+  "guestTeaser": {
+    "coverAlt": "Titelbild von {name}",
+    "codeLabel": "Aufenthaltscode",
+    "submit": "Meinen Guide öffnen",
+    "submitting": "Wird geprüft…",
+    "errorInvalidFormat": "Gib den 6-stelligen Code ein",
+    "errorInvalidCode": "Dieser Code ist nicht richtig. Prüfe ihn und versuche es erneut.",
+    "errorLocked": "Zu viele Versuche. Versuche es in {minutes} Min. erneut.",
+    "errorGeneric": "Etwas ist schiefgelaufen, versuche es erneut",
+    "privacyNotice": "Wir verwenden deinen Code nur, um dir während deines Aufenthalts Zugang zu diesem Guide zu geben. Personenbezogene Daten des Aufenthalts (Name, Telefonnummer, Chat-Nachrichten) werden 30 Tage nach dem Check-out anonymisiert. Kein Konto erforderlich.",
+    "unlocked": "Du bist drin – willkommen!"
   }
 }
