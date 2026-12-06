@@ -101,6 +101,24 @@ export async function proxy(request: NextRequest) {
     return redirectWithCookies(url);
   }
 
+  // Disabled (soft-deleted) admins are signed out before render so layouts
+  // never need to redirect. requireAdmin stays as a backstop. The target is
+  // public, so this cannot loop.
+  if (user && !PUBLIC_ADMIN_PATHS.has(pathname)) {
+    const { data: admin } = await supabase
+      .from("admins")
+      .select("deleted_at")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (!admin || admin.deleted_at) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/admin/auth/sign-out";
+      url.search = "";
+      url.searchParams.set("error", "account_disabled");
+      return redirectWithCookies(url);
+    }
+  }
+
   if (user && pathname === "/admin/sign-in") {
     const url = request.nextUrl.clone();
     url.pathname = "/admin";

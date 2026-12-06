@@ -12,6 +12,9 @@ const supabaseEnv = Object.fromEntries(
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // Fails the run if the wrapped web server logged an instant-validation
+  // error (see scripts/e2e-web-server.mjs).
+  globalTeardown: "./tests/e2e/global-teardown.ts",
   use: {
     baseURL: "http://localhost:3000",
   },

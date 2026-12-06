@@ -16,6 +16,14 @@ Guest Onboarding: a mobile-first, multi-property guest guide with an AI assistan
 - Guests never access the DB directly. Guest routes validate the stay-session cookie server-side.
 - Every property-scoped table has RLS keyed on `properties.owner_id = auth.uid()`.
 
+## UI rules (Next.js 16, cacheComponents)
+
+- Never call `redirect()`/`notFound()` in a layout before it renders `{children}`. Dev instant validation fails ("Could not validate `instant` … prevented from rendering"). Do auth and access redirects in `proxy.ts` before render. Page-level checks (`requireAdmin`, `requireGuestSession`, `notFound()`) belong inside the page's own `<Suspense>` boundary. Layout-level checks are a backstop only and must never be the path a normal flow hits.
+- Request-time reads (`cookies()`, `headers()`, `connection()`, session helpers) go in a component inside `<Suspense>`, never at a layout's top level.
+- Client forms whose `action`/`onSubmit` is a client function must disable submit until hydration: `disabled={pending || !hydrated}` with `useHydrated()` from `lib/use-hydrated.ts`. Otherwise an early tap submits natively as GET and wipes the input.
+- e2e: wait for the submit button `toBeEnabled()` before filling or clicking. Never type into a form before hydration.
+- CI fails if the e2e dev server logs an instant-validation error (`scripts/e2e-web-server.mjs` + `tests/e2e/global-teardown.ts`). Fix the cause; don't silence it with `instant = false` or `validationLevel`.
+
 ## Commands
 
 Requires Node 24 (`.nvmrc`) and pnpm via corepack (`corepack prepare pnpm@10.34.9 --activate` or `npm i -g pnpm`).
