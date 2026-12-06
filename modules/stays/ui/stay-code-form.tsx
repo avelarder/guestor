@@ -1,10 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 
-import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
 
 const CODE_PATTERN = /^\d{6}$/;
@@ -15,8 +13,26 @@ type ErrorState =
   | { kind: "locked"; minutes: number }
   | { kind: "generic" };
 
-export function StayCodeForm({ slug }: { slug: string }) {
-  const t = useTranslations("guestTeaser");
+// Strings arrive as props so this form pulls in neither next-intl/formatjs
+// nor the base-ui Button — both would blow the guest JS budget (#13).
+export type StayCodeFormLabels = {
+  codeLabel: string;
+  submit: string;
+  submitting: string;
+  errorInvalidFormat: string;
+  errorInvalidCode: string;
+  /** Message template containing `{minutes}`. */
+  errorLocked: string;
+  errorGeneric: string;
+};
+
+export function StayCodeForm({
+  slug,
+  labels,
+}: {
+  slug: string;
+  labels: StayCodeFormLabels;
+}) {
   const router = useRouter();
   const errorId = useId();
   const [code, setCode] = useState("");
@@ -27,13 +43,13 @@ export function StayCodeForm({ slug }: { slug: string }) {
   function errorMessage(state: ErrorState): string {
     switch (state.kind) {
       case "format":
-        return t("errorInvalidFormat");
+        return labels.errorInvalidFormat;
       case "invalid":
-        return t("errorInvalidCode");
+        return labels.errorInvalidCode;
       case "locked":
-        return t("errorLocked", { minutes: state.minutes });
+        return labels.errorLocked.replace("{minutes}", String(state.minutes));
       case "generic":
-        return t("errorGeneric");
+        return labels.errorGeneric;
     }
   }
 
@@ -88,7 +104,7 @@ export function StayCodeForm({ slug }: { slug: string }) {
       noValidate
     >
       <label htmlFor="stay-code" className="text-sm font-medium">
-        {t("codeLabel")}
+        {labels.codeLabel}
       </label>
       <input
         id="stay-code"
@@ -108,13 +124,13 @@ export function StayCodeForm({ slug }: { slug: string }) {
           {errorMessage(error)}
         </p>
       )}
-      <Button
+      <button
         type="submit"
         disabled={isSubmitting || !hydrated}
-        className="min-h-11 w-full text-base"
+        className="bg-primary text-primary-foreground hover:bg-primary/80 focus-visible:ring-ring/50 min-h-11 w-full rounded-lg text-base font-medium transition-colors focus-visible:ring-3 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
       >
-        {isSubmitting ? t("submitting") : t("submit")}
-      </Button>
+        {isSubmitting ? labels.submitting : labels.submit}
+      </button>
     </form>
   );
 }

@@ -26,6 +26,7 @@ export type GuestSession = {
   stayId: string;
   propertyId: string;
   expiresAt: string;
+  checkOut: string;
 };
 
 // Cheap JWT checks live in proxy.ts; this does the DB checks (revocation,
@@ -62,7 +63,16 @@ export const getGuestSession = cache(
       stayId: session.stayId,
       propertyId: session.propertyId,
       expiresAt: session.expiresAt,
+      checkOut: stay.checkOut,
     };
+  },
+);
+
+export const requireGuestSession = cache(
+  async (slug: string): Promise<GuestSession> => {
+    const session = await getGuestSession(slug);
+    if (!session) redirect(`/${slug}`);
+    return session;
   },
 );
 

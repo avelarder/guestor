@@ -23,7 +23,10 @@ export default defineConfig({
     { name: "Pixel 7", use: devices["Pixel 7"] },
   ],
   webServer: {
-    command: "node scripts/e2e-web-server.mjs pnpm dev",
+    // E2E_PROD=1 measures real bundle sizes (guest-js-budget.spec.ts);
+    // the default stays the fast dev server.
+    command:
+      process.env.E2E_PROD === "1" ? "pnpm build && pnpm start" : "pnpm dev",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     env: {

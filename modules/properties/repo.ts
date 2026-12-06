@@ -1,3 +1,4 @@
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { createClient } from "@/lib/supabase/server";
 
 import type { Property, PropertyInput, PropertySummary } from "./schema";
@@ -147,4 +148,61 @@ export async function softDeleteProperty(id: string): Promise<void> {
     p_property_id: id,
   });
   if (error) throw error;
+}
+
+export type GuestProperty = Pick<
+  Property,
+  | "id"
+  | "slug"
+  | "name"
+  | "timezone"
+  | "wifiSsid"
+  | "hasWifiPassword"
+  | "checkinTime"
+  | "checkoutTime"
+>;
+
+const GUEST_PROPERTY_COLUMNS =
+  "id, slug, name, timezone, wifi_ssid, wifi_secret_id, checkin_time, checkout_time";
+
+// Guest-guide read (issue #13). Called with the property id from a
+// verified stay session; bypasses RLS on purpose.
+export async function getGuestProperty(
+  propertyId: string,
+): Promise<GuestProperty | null> {
+  if (!UUID_PATTERN.test(propertyId)) return null;
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from("properties")
+    .select(GUEST_PROPERTY_COLUMNS)
+    .eq("id", propertyId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const row = data as PropertyRow;
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    timezone: row.timezone,
+    wifiSsid: row.wifi_ssid,
+    hasWifiPassword: row.wifi_secret_id !== null,
+    checkinTime: row.checkin_time,
+    checkoutTime: row.checkout_time,
+  };
+}
+
+// Decrypts the Vault Wi-Fi secret through get_guest_wifi_password, which is
+// executable by service_role only. Returns null when no password is set.
+export async function getGuestWifiPassword(
+  propertyId: string,
+): Promise<string | null> {
+  if (!UUID_PATTERN.test(propertyId)) return null;
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase.rpc("get_guest_wifi_password", {
+    p_property_id: propertyId,
+  });
+  if (error) throw error;
+  return data;
 }

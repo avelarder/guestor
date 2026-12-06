@@ -3,9 +3,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { getGuestSession } from "@/lib/auth";
+import { GuestLanding } from "@/modules/guest/ui/guest-landing";
+import { listGuestKnowledgeItems } from "@/modules/knowledge/repo";
+import { getGuestProperty } from "@/modules/properties/repo";
+import { listGuestSections } from "@/modules/sections/repo";
 import { getTeaserPropertyBySlug } from "@/modules/stays/repo";
 import { Teaser } from "@/modules/stays/ui/teaser";
-import { UnlockedPlaceholder } from "@/modules/stays/ui/unlocked-placeholder";
 
 type Params = Promise<{ slug: string }>;
 
@@ -26,7 +29,21 @@ async function GuestContent({ params }: { params: Params }) {
 
   const session = await getGuestSession(slug);
   if (session) {
-    return <UnlockedPlaceholder name={property.name} />;
+    const [guestProperty, sections, items] = await Promise.all([
+      getGuestProperty(session.propertyId),
+      listGuestSections(session.propertyId),
+      listGuestKnowledgeItems(session.propertyId, { stayVerified: true }),
+    ]);
+    if (!guestProperty) notFound();
+    return (
+      <GuestLanding
+        slug={slug}
+        session={session}
+        property={guestProperty}
+        sections={sections}
+        items={items}
+      />
+    );
   }
   return <Teaser property={property} />;
 }

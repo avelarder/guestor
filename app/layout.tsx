@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
+import type { Locale } from "@/modules/i18n/locales";
 import { DocumentLang } from "@/modules/i18n/ui/document-lang";
 import { LanguageSwitcher } from "@/modules/i18n/ui/language-switcher";
 
@@ -38,6 +38,16 @@ async function HtmlLang() {
   );
 }
 
+async function Header() {
+  const locale = (await getLocale()) as Locale;
+  const t = await getTranslations("languageSwitcher");
+  return (
+    <header className="absolute inset-x-0 top-0 z-10 flex justify-end p-4">
+      <LanguageSwitcher locale={locale} label={t("label")} />
+    </header>
+  );
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
@@ -49,16 +59,18 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <Suspense fallback={null}>
-          <NextIntlClientProvider>
-            <header className="absolute inset-x-0 top-0 z-10 flex justify-end p-4">
-              <LanguageSwitcher />
-            </header>
-            {children}
-            <DocumentLang />
-            <HtmlLang />
-          </NextIntlClientProvider>
+          <Header />
+          {children}
+          <Suspense fallback={null}>
+            <LangSync />
+          </Suspense>
+          <HtmlLang />
         </Suspense>
       </body>
     </html>
   );
+}
+
+async function LangSync() {
+  return <DocumentLang locale={await getLocale()} />;
 }
