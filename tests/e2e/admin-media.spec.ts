@@ -69,7 +69,11 @@ test.describe("media upload", () => {
       mimeType: "image/jpeg",
       buffer: jpeg,
     });
-    await expect(page.getByText(/done/i)).toBeVisible();
+    // Scope to the uploader row: the page also says "cannot be undone".
+    const uploadRow = page.getByRole("listitem").filter({
+      hasText: "kitchen.jpg",
+    });
+    await expect(uploadRow).toContainText(/done$/i, { timeout: 30_000 });
     await expect(
       page
         .getByRole("list", { name: /section media/i })
