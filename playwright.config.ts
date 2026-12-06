@@ -12,6 +12,9 @@ const supabaseEnv = Object.fromEntries(
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // Fails the run if the wrapped web server logged an instant-validation
+  // error (see scripts/e2e-web-server.mjs).
+  globalTeardown: "./tests/e2e/global-teardown.ts",
   use: {
     baseURL: "http://localhost:3000",
   },
@@ -20,7 +23,7 @@ export default defineConfig({
     { name: "Pixel 7", use: devices["Pixel 7"] },
   ],
   webServer: {
-    command: "pnpm dev",
+    command: "node scripts/e2e-web-server.mjs pnpm dev",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     env: {

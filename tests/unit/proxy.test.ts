@@ -1,13 +1,20 @@
 import { NextRequest } from "next/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
+  from: vi.fn(),
+  maybeSingle: vi.fn(),
 }));
 
 vi.mock("@supabase/ssr", () => ({
   createServerClient: vi.fn(() => ({
     auth: { getUser: mocks.getUser },
+    from: mocks.from.mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({ maybeSingle: mocks.maybeSingle }),
+      }),
+    }),
   })),
 }));
 
@@ -79,17 +86,59 @@ describe("proxy guest guard", () => {
   });
 });
 
-describe("proxy admin guard (unchanged)", () => {
-  it("redirects signed-out admins to sign-in", async () => {
+describe("proxy admin guard", () => {
+  beforeEach(() => {
+    mocks.getUser.mockReset();
+    mocks.from.mockClear();
+    mocks.maybeSingle.mockReset();
+  });
+
+  it("redirects signed-out admins to sign-in without querying admins", async () => {
     mocks.getUser.mockResolvedValue({ data: { user: null } });
     const response = await proxy(req("/admin"));
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain("/admin/sign-in");
+    expect(mocks.from).not.toHaveBeenCalled();
   });
 
-  it("lets signed-in admins through", async () => {
+  it("lets a signed-in active admin through", async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
+    mocks.maybeSingle.mockResolvedValue({ data: { deleted_at: null } });
     const response = await proxy(req("/admin"));
     expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("signs out a soft-deleted admin with account_disabled", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
+    mocks.maybeSingle.mockResolvedValue({
+      data: { deleted_at: "2026-01-01T00:00:00Z" },
+    });
+    const response = await proxy(req("/admin"));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/admin/auth/sign-out?error=account_disabled",
+    );
+  });
+
+  it("signs out an admin with no admins row", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
+    mocks.maybeSingle.mockResolvedValue({ data: null });
+    const response = await proxy(req("/admin"));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/admin/auth/sign-out?error=account_disabled",
+    );
+  });
+
+  it("does not query admins on public admin paths", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
+    const response = await proxy(req("/admin/sign-in"));
+    expect(mocks.from).not.toHaveBeenCalled();
+    // Signed-in users on sign-in still bounce to /admin.
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/admin",
+    );
   });
 });
