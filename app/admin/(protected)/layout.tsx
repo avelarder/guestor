@@ -1,3 +1,4 @@
+import { NextIntlClientProvider } from "next-intl";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 
@@ -8,10 +9,10 @@ async function ProtectedShell({ children }: { children: ReactNode }) {
   await connection();
   await requireAdmin();
   return (
-    <>
+    <NextIntlClientProvider>
       <AdminHeader />
       {children}
-    </>
+    </NextIntlClientProvider>
   );
 }
 

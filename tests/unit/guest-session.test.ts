@@ -79,6 +79,7 @@ describe("getGuestSession", () => {
       stayId: STAY_ID,
       propertyId: PROPERTY_ID,
       expiresAt: expect.any(String),
+      checkOut: expect.any(String),
     });
   });
 

@@ -1,21 +1,26 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 
 import { setLocale } from "../actions";
-import { localeNames, locales } from "../schema";
+import { localeNames, locales, type Locale } from "../locales";
 
-export function LanguageSwitcher() {
-  const t = useTranslations("languageSwitcher");
-  const locale = useLocale();
+// Label and current locale arrive as props so this stays free of next-intl
+// client code — that keeps formatjs out of the guest JS budget (#13).
+export function LanguageSwitcher({
+  locale,
+  label,
+}: {
+  locale: Locale;
+  label: string;
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   return (
     <select
-      aria-label={t("label")}
+      aria-label={label}
       value={locale}
       disabled={isPending}
       onChange={(event) => {

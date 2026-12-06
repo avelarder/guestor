@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import type { TeaserProperty } from "../repo";
 
-import { StayCodeForm } from "./stay-code-form";
+import { LazyStayCodeForm } from "./lazy-stay-code-form";
 
 export async function Teaser({ property }: { property: TeaserProperty }) {
   const t = await getTranslations("guestTeaser");
@@ -18,7 +18,18 @@ export async function Teaser({ property }: { property: TeaserProperty }) {
         {initial}
       </div>
       <h1 className="text-center text-2xl font-semibold">{property.name}</h1>
-      <StayCodeForm slug={property.slug} />
+      <LazyStayCodeForm
+        slug={property.slug}
+        labels={{
+          codeLabel: t("codeLabel"),
+          submit: t("submit"),
+          submitting: t("submitting"),
+          errorInvalidFormat: t("errorInvalidFormat"),
+          errorInvalidCode: t("errorInvalidCode"),
+          errorLocked: t("errorLocked", { minutes: "{minutes}" }),
+          errorGeneric: t("errorGeneric"),
+        }}
+      />
       <p className="text-muted-foreground max-w-sm text-center text-xs">
         {t("privacyNotice")}
       </p>
