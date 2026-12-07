@@ -50,6 +50,10 @@ export default defineConfig({
         process.env.E2E_UPSTASH === "1"
           ? (process.env.UPSTASH_REDIS_REST_TOKEN ?? "")
           : "",
+      // No Mux credentials in e2e: video uploads must be rejected as
+      // unavailable even if .env.local has real values.
+      MUX_TOKEN_ID: "",
+      MUX_TOKEN_SECRET: "",
       ...supabaseEnv,
     },
   },

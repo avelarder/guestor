@@ -132,10 +132,10 @@ values
   ('a0000000-0000-0000-0000-000000000012', 'a0000000-0000-0000-0000-000000000010', 'a0000000-0000-0000-0000-000000000011', 'faq', 'A item'),
   ('b0000000-0000-0000-0000-000000000012', 'b0000000-0000-0000-0000-000000000010', 'b0000000-0000-0000-0000-000000000011', 'faq', 'B item');
 
-insert into public.media_assets (id, property_id, section_id, kind)
+insert into public.media_assets (id, property_id, section_id, kind, storage_path)
 values
-  ('a0000000-0000-0000-0000-000000000013', 'a0000000-0000-0000-0000-000000000010', 'a0000000-0000-0000-0000-000000000011', 'image'),
-  ('b0000000-0000-0000-0000-000000000013', 'b0000000-0000-0000-0000-000000000010', 'b0000000-0000-0000-0000-000000000011', 'image');
+  ('a0000000-0000-0000-0000-000000000013', 'a0000000-0000-0000-0000-000000000010', 'a0000000-0000-0000-0000-000000000011', 'image', 'a0000000-0000-0000-0000-000000000010/a.jpg'),
+  ('b0000000-0000-0000-0000-000000000013', 'b0000000-0000-0000-0000-000000000010', 'b0000000-0000-0000-0000-000000000011', 'image', 'b0000000-0000-0000-0000-000000000010/b.jpg');
 
 insert into public.knowledge_chunks (
   id,
@@ -377,8 +377,8 @@ select throws_ok(
   'knowledge_items: A cannot insert into B property'
 );
 select throws_ok(
-  $$insert into public.media_assets (property_id, section_id, kind)
-    values ('b0000000-0000-0000-0000-000000000010', 'b0000000-0000-0000-0000-000000000011', 'image')$$,
+  $$insert into public.media_assets (property_id, section_id, kind, storage_path)
+    values ('b0000000-0000-0000-0000-000000000010', 'b0000000-0000-0000-0000-000000000011', 'image', 'x.jpg')$$,
   '42501',
   null,
   'media_assets: A cannot insert into B property'
@@ -692,8 +692,8 @@ select throws_ok(
   'knowledge_items cannot reference a section from another property'
 );
 select throws_ok(
-  $$insert into public.media_assets (property_id, section_id, kind)
-    values ('a0000000-0000-0000-0000-000000000010', 'b0000000-0000-0000-0000-000000000011', 'image')$$,
+  $$insert into public.media_assets (property_id, section_id, kind, storage_path)
+    values ('a0000000-0000-0000-0000-000000000010', 'b0000000-0000-0000-0000-000000000011', 'image', 'x.jpg')$$,
   '23503',
   null,
   'media_assets cannot reference a section from another property'

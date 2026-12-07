@@ -4,6 +4,9 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { requireAdmin } from "@/lib/auth";
+import { isMuxConfigured } from "@/lib/mux";
+import { MediaUploader } from "@/modules/media/ui/media-uploader";
+import { SectionMediaList } from "@/modules/media/ui/section-media-list";
 import { getOwnProperty } from "@/modules/properties/repo";
 import { getOwnSection } from "@/modules/sections/repo";
 import { DeleteSectionDialog } from "@/modules/sections/ui/delete-section-dialog";
@@ -22,6 +25,7 @@ async function EditSectionContent({
   const section = await getOwnSection(property.id, sectionId);
   if (!section) notFound();
   const t = await getTranslations("sections");
+  const tMedia = await getTranslations("media");
   return (
     <div className="w-full max-w-sm">
       <h1 className="text-2xl font-semibold">{t("editTitle")}</h1>
@@ -29,6 +33,15 @@ async function EditSectionContent({
         {property.name} · {section.name}
       </p>
       <SectionForm propertyId={property.id} section={section} />
+      <div className="mt-8 space-y-3">
+        <h2 className="text-lg font-semibold">{tMedia("title")}</h2>
+        <MediaUploader
+          propertyId={property.id}
+          sectionId={section.id}
+          videoEnabled={isMuxConfigured()}
+        />
+        <SectionMediaList propertyId={property.id} sectionId={section.id} />
+      </div>
       <DeleteSectionDialog
         propertyId={property.id}
         sectionId={section.id}
