@@ -14,8 +14,8 @@ vi.mock("@supabase/ssr", () => ({
 
 import { GET } from "@/app/admin/auth/callback/route";
 
-function req(path: string) {
-  return new NextRequest(`http://localhost:3000/admin/auth/callback${path}`);
+function req(path: string, host = "http://localhost:3000") {
+  return new NextRequest(`${host}/admin/auth/callback${path}`);
 }
 
 describe("admin auth callback", () => {
@@ -31,27 +31,27 @@ describe("admin auth callback", () => {
     const res = await GET(req("?code=abc&next=%2Fadmin%2Fprofile"));
     expect(mocks.exchangeCodeForSession).toHaveBeenCalledWith("abc");
     expect(res.headers.get("location")).toBe(
-      "http://localhost:3000/admin/profile",
+      "https://example.com/admin/profile",
     );
   });
 
   it("falls back to /admin without a next param", async () => {
     mocks.exchangeCodeForSession.mockResolvedValue({ error: null });
     const res = await GET(req("?code=abc"));
-    expect(res.headers.get("location")).toBe("http://localhost:3000/admin");
+    expect(res.headers.get("location")).toBe("https://example.com/admin");
   });
 
   it("ignores a malicious next param", async () => {
     mocks.exchangeCodeForSession.mockResolvedValue({ error: null });
     const res = await GET(req("?code=abc&next=https%3A%2F%2Fevil.com"));
-    expect(res.headers.get("location")).toBe("http://localhost:3000/admin");
+    expect(res.headers.get("location")).toBe("https://example.com/admin");
   });
 
   it("redirects to sign-in with link_invalid when code is missing", async () => {
     const res = await GET(req(""));
     expect(mocks.exchangeCodeForSession).not.toHaveBeenCalled();
     expect(res.headers.get("location")).toBe(
-      "http://localhost:3000/admin/sign-in?error=link_invalid",
+      "https://example.com/admin/sign-in?error=link_invalid",
     );
   });
 
@@ -61,7 +61,7 @@ describe("admin auth callback", () => {
     });
     const res = await GET(req("?code=bogus"));
     expect(res.headers.get("location")).toBe(
-      "http://localhost:3000/admin/sign-in?error=link_invalid",
+      "https://example.com/admin/sign-in?error=link_invalid",
     );
   });
 
@@ -71,7 +71,23 @@ describe("admin auth callback", () => {
     );
     expect(mocks.exchangeCodeForSession).not.toHaveBeenCalled();
     expect(res.headers.get("location")).toBe(
-      "http://localhost:3000/admin/sign-in?error=link_invalid",
+      "https://example.com/admin/sign-in?error=link_invalid",
+    );
+  });
+
+  it("redirects to NEXT_PUBLIC_APP_URL when the request host differs", async () => {
+    mocks.exchangeCodeForSession.mockResolvedValue({ error: null });
+    const res = await GET(
+      req("?code=abc&next=%2Fadmin", "http://127.0.0.1:3000"),
+    );
+    expect(res.headers.get("location")).toBe("https://example.com/admin");
+  });
+
+  it("redirects link_invalid to NEXT_PUBLIC_APP_URL when the request host differs", async () => {
+    const res = await GET(req("", "http://127.0.0.1:3000"));
+    expect(mocks.exchangeCodeForSession).not.toHaveBeenCalled();
+    expect(res.headers.get("location")).toBe(
+      "https://example.com/admin/sign-in?error=link_invalid",
     );
   });
 });

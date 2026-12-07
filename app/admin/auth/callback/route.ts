@@ -6,11 +6,11 @@ import { safeNext } from "@/lib/auth";
 import { env } from "@/lib/env";
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
   const code = searchParams.get("code");
   const next = safeNext(searchParams.get("next"));
 
-  const invalidUrl = new URL("/admin/sign-in", origin);
+  const invalidUrl = new URL("/admin/sign-in", env.NEXT_PUBLIC_APP_URL);
   invalidUrl.searchParams.set("error", "link_invalid");
 
   if (searchParams.get("error") || !code) {
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
 
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   const response = NextResponse.redirect(
-    error ? invalidUrl : new URL(next, origin),
+    error ? invalidUrl : new URL(next, env.NEXT_PUBLIC_APP_URL),
   );
   if (!error) {
     for (const { name, value, options } of cookiesToSet) {
