@@ -7,9 +7,9 @@ import { env } from "@/lib/env";
 // requireAdmin() runs in Server Components where cookie writes are swallowed,
 // so a disabled account's session must be cleared in a Route Handler instead.
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
 
-  const target = new URL("/admin/sign-in", origin);
+  const target = new URL("/admin/sign-in", env.NEXT_PUBLIC_APP_URL);
   if (searchParams.get("error") === "account_disabled") {
     target.searchParams.set("error", "account_disabled");
   }

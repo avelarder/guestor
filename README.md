@@ -63,7 +63,7 @@ environment at startup (`lib/env.ts`), so these are required:
 
 | Variable                        | Local value                                                                                                           |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_APP_URL`           | `http://127.0.0.1:3000` (matches `auth.site_url` in `supabase/config.toml`)                                           |
+| `NEXT_PUBLIC_APP_URL`           | `http://localhost:3000` (matches `auth.site_url` in `supabase/config.toml`)                                           |
 | `NEXT_PUBLIC_SUPABASE_URL`      | `http://127.0.0.1:54321`                                                                                              |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `anon` key from `pnpm exec supabase status -o env`                                                                    |
 | `SUPABASE_SERVICE_ROLE_KEY`     | `service_role` key from `pnpm exec supabase status -o env`                                                            |
@@ -74,6 +74,11 @@ environment at startup (`lib/env.ts`), so these are required:
 
 Placeholder Upstash values pass validation, but rate-limited routes fail at
 runtime. All other variables are optional for now.
+
+Open the app on the same host as `NEXT_PUBLIC_APP_URL` (`localhost`, not
+`127.0.0.1`) and open the email sign-in link (local inbox
+`http://127.0.0.1:54324`) in the same browser — sign-in cookies are stored
+per host, so mixing `localhost` and `127.0.0.1` loses the session.
 
 **Google sign-in (optional, local):** the local Supabase stack enables the
 Google provider in `supabase/config.toml` but ships without credentials.
