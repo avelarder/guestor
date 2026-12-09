@@ -5,13 +5,17 @@ on:
     - cron: "*/15 * * * *"
   workflow_dispatch:
 
+permissions:
+  issues: write
+
 jobs:
   sync-ready-label:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Update issue labels
-        uses: actions/github-script@v7
+      - name: Find Ready issues in project
+        id: ready
+        uses: actions/github-script@v8
         with:
           github-token: ${{ secrets.PROJECT_PAT }}
           script: |
@@ -41,6 +45,11 @@ jobs:
                         nodes {
                           ... on ProjectV2ItemFieldSingleSelectValue {
                             name
+                            field {
+                              ... on ProjectV2SingleSelectField {
+                                name
+                              }
+                            }
                           }
                         }
                       }
@@ -52,33 +61,29 @@ jobs:
 
             const result = await github.graphql(query);
 
-            const items = result.node.items.nodes;
+            return result.node.items.nodes
+              .filter(item => item.content?.number)
+              .filter(item => item.content.repository.owner.login === context.repo.owner
+                && item.content.repository.name === context.repo.repo)
+              .filter(item => item.fieldValues.nodes.some(
+                v => v.field?.name === "Status" && v.name === "Ready"
+              ))
+              .filter(item => !item.content.labels.nodes.some(
+                l => l.name === "ready_for_implementation"
+              ))
+              .map(item => item.content.number);
 
-            for (const item of items) {
-
-              if (!item.content) continue;
-
-              const statusField = item.fieldValues.nodes.find(
-                v => v.name === "Ready"
-              );
-
-              if (!statusField) continue;
-
-              const issue = item.content;
-
-              const labels = issue.labels.nodes.map(l => l.name);
-
-              if (!labels.includes("ready-for-implementation")) {
-
-                await github.rest.issues.addLabels({
-                  owner: issue.repository.owner.login,
-                  repo: issue.repository.name,
-                  issue_number: issue.number,
-                  labels: ["ready-for-implementation"]
-                });
-
-                console.log(
-                  `Updated issue #${issue.number}`
-                );
-              }
+      - name: Add ready_for_implementation label
+        uses: actions/github-script@v8
+        env:
+          ISSUES: ${{ steps.ready.outputs.result }}
+        with:
+          script: |
+            for (const issue_number of JSON.parse(process.env.ISSUES)) {
+              await github.rest.issues.addLabels({
+                ...context.repo,
+                issue_number,
+                labels: ["ready_for_implementation"]
+              });
+              console.log(`Updated issue #${issue_number}`);
             }
