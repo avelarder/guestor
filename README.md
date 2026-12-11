@@ -52,7 +52,8 @@ To create a hosted project: create it at
 `pnpm exec supabase login` and
 `pnpm exec supabase link --project-ref <ref>`. Migrations are pushed to the
 hosted project by the `migrate` job of the `db` CI workflow (pushes to `main`
-only, after the pgTAP tests pass, without seed data) — do not push manually.
+only, after the pgTAP tests pass, without seed data; skipped until
+`SUPABASE_MIGRATE_ENABLED` is `true`) — do not push manually.
 
 Stop the local stack with `pnpm db:stop`.
 
@@ -155,5 +156,7 @@ check — it does not run on pull requests.
 The `migrate` job targets the GitHub `production` **environment**, where the
 owner must create these secrets: `SUPABASE_ACCESS_TOKEN` (personal access
 token), `SUPABASE_DB_PASSWORD` (hosted project database password) and
-`SUPABASE_PROJECT_REF`. Branch protection itself is enabled by the owner in
-the repository settings.
+`SUPABASE_PROJECT_REF`. The job is skipped until the repository variable
+`SUPABASE_MIGRATE_ENABLED` is set to `true` (Settings → Secrets and variables
+→ Actions → Variables); set it once the secrets exist. Branch protection
+itself is enabled by the owner in the repository settings.
