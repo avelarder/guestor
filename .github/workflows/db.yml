@@ -31,7 +31,9 @@ jobs:
 
   migrate:
     needs: pgtap
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && vars.SUPABASE_MIGRATE_ENABLED == 'true'
     environment: production
     concurrency:
       group: supabase-migrate
