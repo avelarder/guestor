@@ -76,6 +76,25 @@ environment at startup (`lib/env.ts`), so these are required:
 Placeholder Upstash values pass validation, but rate-limited routes fail at
 runtime. All other variables are optional for now.
 
+**Background jobs (Inngest):** media processing runs on Inngest functions
+served at `/api/inngest`. Locally, set `INNGEST_DEV=1` in `.env.local` so the
+SDK talks to the dev server instead of Inngest Cloud, then run
+`pnpm inngest:dev` (wraps `pnpm dlx inngest-cli@1.53.0 dev -u http://localhost:3000/api/inngest`)
+alongside `pnpm dev`. The dev UI opens at `http://localhost:8288`. Without the
+dev server, `media.uploaded` sends fail fast and are logged as warnings —
+uploads still succeed. In production set `INNGEST_EVENT_KEY` and
+`INNGEST_SIGNING_KEY` instead; `INNGEST_DEV` must stay unset.
+
+**Media pipeline (optional, local):** AI captions need `OPENAI_API_KEY`
+(`OPENAI_VISION_MODEL` overrides `OPENAI_CHAT_MODEL`, default `gpt-5-mini`).
+Without a key, processed media still reaches `needs_review` with empty AI
+fields. Video processing needs `MUX_TOKEN_ID`/`MUX_TOKEN_SECRET` and finishes
+via the Mux webhook `POST /api/webhooks/mux` (verified with
+`MUX_WEBHOOK_SECRET`). To test the webhook locally, expose the app through a
+tunnel (e.g. `ngrok http 3000`) and point a Mux webhook at
+`https://<tunnel>/api/webhooks/mux`, or replay a signed request with
+`t=<ts>,v1=<hmac-sha256>` in the `Mux-Signature` header.
+
 Open the app on the same host as `NEXT_PUBLIC_APP_URL` (`localhost`, not
 `127.0.0.1`) and open the email sign-in link (local inbox
 `http://127.0.0.1:54324`) in the same browser — sign-in cookies are stored

@@ -138,6 +138,225 @@ export async function removeObjects(paths: string[]): Promise<void> {
   if (error) throw error;
 }
 
+export async function createSignedVariantUrl(
+  path: string,
+  transform: {
+    width?: number;
+    height?: number;
+    resize?: "cover" | "contain" | "fill";
+    quality?: number;
+  },
+  expiresIn = 3600,
+): Promise<string | null> {
+  const { data, error } = await mediaStorage().createSignedUrl(
+    path,
+    expiresIn,
+    { transform },
+  );
+  if (error || !data) return null;
+  return data.signedUrl;
+}
+
+// ---------------------------------------------------------------------------
+// Service-role helpers for the processing pipeline (issue #15). Jobs and
+// webhooks have no user session; callers always filter by the ids from the
+// verified event.
+// ---------------------------------------------------------------------------
+
+const PROCESSING_COLUMNS = `${MEDIA_COLUMNS}, created_at, deleted_at`;
+
+type MediaProcessingRow = MediaRow & {
+  created_at: string;
+  deleted_at: string | null;
+};
+
+export type MediaForProcessing = MediaAsset & {
+  createdAt: string;
+  deletedAt: string | null;
+};
+
+function toMediaForProcessing(row: MediaProcessingRow): MediaForProcessing {
+  return {
+    ...toMediaAsset(row),
+    createdAt: row.created_at,
+    deletedAt: row.deleted_at,
+  };
+}
+
+export async function getMediaForProcessing(
+  mediaId: string,
+): Promise<MediaForProcessing | null> {
+  if (!UUID_PATTERN.test(mediaId)) return null;
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from("media_assets")
+    .select(PROCESSING_COLUMNS)
+    .eq("id", mediaId)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toMediaForProcessing(data as MediaProcessingRow) : null;
+}
+
+export async function markProcessing(mediaId: string): Promise<void> {
+  const supabase = createServiceRoleClient();
+  const { error } = await supabase
+    .from("media_assets")
+    .update({ status: "processing", processing_error: null })
+    .eq("id", mediaId)
+    .in("status", ["uploaded", "processing"])
+    .is("deleted_at", null);
+  if (error) throw error;
+}
+
+export async function saveVideoAsset(
+  mediaId: string,
+  fields: {
+    muxAssetId: string;
+    muxPlaybackId: string | null;
+    width: number | null;
+    height: number | null;
+  },
+): Promise<void> {
+  const supabase = createServiceRoleClient();
+  const { error } = await supabase
+    .from("media_assets")
+    .update({
+      mux_asset_id: fields.muxAssetId,
+      mux_playback_id: fields.muxPlaybackId,
+      width: fields.width,
+      height: fields.height,
+    })
+    .eq("id", mediaId)
+    .eq("status", "processing")
+    .is("deleted_at", null);
+  if (error) throw error;
+}
+
+export async function saveCaption(
+  mediaId: string,
+  fields: {
+    aiCaption: string | null;
+    aiTags: string[];
+    aiVisibleItems: string[];
+    width?: number | null;
+    height?: number | null;
+  },
+): Promise<void> {
+  const supabase = createServiceRoleClient();
+  const { error } = await supabase
+    .from("media_assets")
+    .update({
+      ai_caption: fields.aiCaption,
+      ai_tags: fields.aiTags,
+      ai_visible_items: fields.aiVisibleItems,
+      ...(fields.width !== undefined ? { width: fields.width } : {}),
+      ...(fields.height !== undefined ? { height: fields.height } : {}),
+      status: "needs_review",
+    })
+    .eq("id", mediaId)
+    .eq("status", "processing")
+    .is("deleted_at", null);
+  if (error) throw error;
+}
+
+export async function markFailed(
+  mediaId: string,
+  processingError: string,
+): Promise<void> {
+  const supabase = createServiceRoleClient();
+  const { error } = await supabase
+    .from("media_assets")
+    .update({ status: "failed", processing_error: processingError })
+    .eq("id", mediaId)
+    .in("status", ["uploaded", "processing"])
+    .is("deleted_at", null);
+  if (error) throw error;
+}
+
+export async function listStuckUploaded(
+  limit = 100,
+): Promise<MediaForProcessing[]> {
+  const supabase = createServiceRoleClient();
+  const cutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const { data, error } = await supabase
+    .from("media_assets")
+    .select(PROCESSING_COLUMNS)
+    .eq("status", "uploaded")
+    .lt("created_at", cutoff)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []).map((row) =>
+    toMediaForProcessing(row as MediaProcessingRow),
+  );
+}
+
+export type CaptionContext = {
+  sectionName: string;
+  sectionKind: "inside" | "outside";
+  locale: string;
+};
+
+export async function getCaptionContext(
+  propertyId: string,
+  sectionId: string,
+): Promise<CaptionContext | null> {
+  const supabase = createServiceRoleClient();
+  const { data: section, error: sectionError } = await supabase
+    .from("sections")
+    .select("name, kind")
+    .eq("id", sectionId)
+    .eq("property_id", propertyId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (sectionError) throw sectionError;
+  if (!section) return null;
+  const { data: property, error: propertyError } = await supabase
+    .from("properties")
+    .select("default_locale")
+    .eq("id", propertyId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (propertyError) throw propertyError;
+  if (!property) return null;
+  return {
+    sectionName: section.name,
+    sectionKind: section.kind,
+    locale: property.default_locale,
+  };
+}
+
+export type IncomingObject = {
+  path: string;
+  createdAt: string | null;
+};
+
+// Lists objects under `incoming/{property_id}/` in the media bucket.
+export async function listIncomingObjects(): Promise<IncomingObject[]> {
+  const storage = mediaStorage();
+  const { data: folders, error } = await storage.list("incoming", {
+    limit: 1000,
+  });
+  if (error || !folders) return [];
+  const objects: IncomingObject[] = [];
+  for (const folder of folders) {
+    const { data: files, error: listError } = await storage.list(
+      `incoming/${folder.name}`,
+      { limit: 1000 },
+    );
+    if (listError || !files) continue;
+    for (const file of files) {
+      if (file.id === null) continue;
+      objects.push({
+        path: `incoming/${folder.name}/${file.name}`,
+        createdAt: file.created_at,
+      });
+    }
+  }
+  return objects;
+}
+
 export async function createSignedReadUrls(
   paths: string[],
   expiresIn = 3600,

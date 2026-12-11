@@ -17,6 +17,7 @@
     "db:test": "supabase test db",
     "test": "vitest run",
     "test:watch": "vitest",
+    "inngest:dev": "pnpm dlx inngest-cli@1.53.0 dev -u http://localhost:3000/api/inngest",
     "test:e2e": "playwright test"
   },
   "engines": {
@@ -36,10 +37,12 @@
     "@upstash/redis": "1.41.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "inngest": "4.27.0",
     "jose": "6.2.18",
     "lucide-react": "^1.84.0",
     "next": "16.4.6",
     "next-intl": "4.15.3",
+    "openai": "7.69.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
@@ -49,6 +52,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@inngest/test": "1.0.0",
     "@playwright/test": "1.65.1",
     "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "24.19.4",

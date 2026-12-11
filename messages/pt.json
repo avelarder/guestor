@@ -140,6 +140,7 @@
     "statusNeedsReview": "Precisa de revisão",
     "statusPublished": "Publicado",
     "statusRejected": "Rejeitado",
+    "statusFailed": "Falha no processamento",
     "errorBatch": "Pode carregar no máximo 10 ficheiros de cada vez.",
     "errorNotFound": "{name}: esta secção não foi encontrada.",
     "errorType": "{name}: este tipo de ficheiro não é suportado.",

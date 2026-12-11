@@ -1,7 +1,11 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-import { InvalidImageError, processImage } from "@/modules/media/service";
+import {
+  InvalidImageError,
+  prepareVisionImage,
+  processImage,
+} from "@/modules/media/service";
 import { MAX_IMAGE_BYTES } from "@/modules/media/schema";
 
 async function makeJpeg(
@@ -98,6 +102,34 @@ describe("processImage", () => {
     const oversized = Buffer.alloc(MAX_IMAGE_BYTES + 1, 0);
     await expect(processImage(oversized)).rejects.toBeInstanceOf(
       InvalidImageError,
+    );
+  });
+});
+
+describe("prepareVisionImage", () => {
+  it("downscales to at most 1024 px WebP and reports the original size", async () => {
+    const input = await sharp({
+      create: {
+        width: 2000,
+        height: 1000,
+        channels: 3,
+        background: { r: 10, g: 120, b: 200 },
+      },
+    })
+      .jpeg()
+      .toBuffer();
+    const prepared = await prepareVisionImage(input);
+    expect(prepared.width).toBe(2000);
+    expect(prepared.height).toBe(1000);
+    expect(prepared.dataUrl).toMatch(/^data:image\/webp;base64,/);
+    const decoded = Buffer.from(
+      prepared.dataUrl.replace(/^data:image\/webp;base64,/, ""),
+      "base64",
+    );
+    const meta = await sharp(decoded).metadata();
+    expect(meta.format).toBe("webp");
+    expect(Math.max(meta.width ?? 0, meta.height ?? 0)).toBeLessThanOrEqual(
+      1024,
     );
   });
 });

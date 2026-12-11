@@ -54,6 +54,9 @@ export default defineConfig({
       // unavailable even if .env.local has real values.
       MUX_TOKEN_ID: "",
       MUX_TOKEN_SECRET: "",
+      // Inngest is unconfigured in e2e: event sends fail fast and the
+      // best-effort emit/swallow path is exercised.
+      INNGEST_EVENT_KEY: "",
       ...supabaseEnv,
     },
   },

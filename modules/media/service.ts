@@ -2,8 +2,16 @@ import { randomUUID } from "node:crypto";
 
 import sharp from "sharp";
 
+import * as Sentry from "@sentry/nextjs";
+
 import { env } from "@/lib/env";
+import {
+  inngest,
+  mediaUploadedEvent,
+  mediaUploadedEventId,
+} from "@/lib/inngest/client";
 import { getMuxClient } from "@/lib/mux";
+import { logger } from "@/lib/telemetry";
 
 import {
   createSignedUpload,
@@ -89,6 +97,63 @@ export async function processImage(buffer: Buffer): Promise<ProcessedImage> {
   };
 }
 
+// Fits the image inside 1024 px as WebP for the vision model. Returns the
+// data URL plus the pixel size of the original (EXIF orientation applied).
+export async function prepareVisionImage(buffer: Buffer): Promise<{
+  dataUrl: string;
+  width: number;
+  height: number;
+}> {
+  const image = sharp(buffer, { limitInputPixels: 50_000_000 }).rotate();
+  const metadata = await image.metadata();
+  const resized = await image
+    .resize({
+      width: 1024,
+      height: 1024,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: 80 })
+    .toBuffer();
+  return {
+    dataUrl: `data:image/webp;base64,${resized.toString("base64")}`,
+    width: metadata.width ?? 0,
+    height: metadata.height ?? 0,
+  };
+}
+
+// Best effort: the sweeper cron re-emits for rows still `uploaded`, so a
+// failed send must never fail the upload itself.
+export async function emitMediaUploaded(input: {
+  mediaId: string;
+  propertyId: string;
+  sectionId: string;
+  kind: "image" | "video";
+}): Promise<void> {
+  try {
+    await inngest.send(
+      mediaUploadedEvent.create(
+        {
+          mediaId: input.mediaId,
+          propertyId: input.propertyId,
+          sectionId: input.sectionId,
+          kind: input.kind,
+        },
+        { id: mediaUploadedEventId(input.mediaId) },
+      ),
+    );
+  } catch (error) {
+    logger.warn("media.uploaded send failed", {
+      mediaId: input.mediaId,
+      error,
+    });
+    Sentry.captureMessage("media.uploaded send failed", {
+      level: "warning",
+      extra: { mediaId: input.mediaId },
+    });
+  }
+}
+
 export async function createImageUploadTarget(propertyId: string): Promise<{
   uploadId: string;
   path: string;
@@ -136,6 +201,7 @@ export async function finalizeImageUpload(
       }
       throw new UploadFailedError();
     }
+    await emitMediaUploaded({ mediaId, propertyId, sectionId, kind: "image" });
     return { mediaId };
   } finally {
     await removeObjects([incomingPath]).catch(() => {});
@@ -188,7 +254,15 @@ export async function finalizeVideoUpload(
   }
 
   const existing = await findMediaByMuxUploadId(propertyId, uploadId);
-  if (existing) return { mediaId: existing.id };
+  if (existing) {
+    await emitMediaUploaded({
+      mediaId: existing.id,
+      propertyId,
+      sectionId,
+      kind: "video",
+    });
+    return { mediaId: existing.id };
+  }
 
   try {
     await insertMediaAsset({
@@ -207,9 +281,18 @@ export async function finalizeVideoUpload(
       (error as { code?: unknown }).code === "23505"
     ) {
       const raced = await findMediaByMuxUploadId(propertyId, uploadId);
-      if (raced) return { mediaId: raced.id };
+      if (raced) {
+        await emitMediaUploaded({
+          mediaId: raced.id,
+          propertyId,
+          sectionId,
+          kind: "video",
+        });
+        return { mediaId: raced.id };
+      }
     }
     throw new UploadFailedError();
   }
+  await emitMediaUploaded({ mediaId, propertyId, sectionId, kind: "video" });
   return { mediaId };
 }

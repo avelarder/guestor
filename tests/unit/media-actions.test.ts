@@ -77,6 +77,7 @@ vi.mock("next/cache", () => ({
   refresh: mocks.refresh,
 }));
 
+import { inngest } from "@/lib/inngest/client";
 import {
   createImageUpload,
   createVideoUpload,
@@ -138,6 +139,7 @@ let jpegBuffer: Buffer;
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  vi.spyOn(inngest, "send").mockResolvedValue({ ids: ["x"] } as never);
   mocks.requireAdmin.mockResolvedValue({
     userId: "u1",
     admin: { id: "u1", name: "A", phone: null },
@@ -267,6 +269,25 @@ describe("finalizeImageUpload", () => {
     expect(mocks.storage.remove).toHaveBeenCalledWith([
       `incoming/${propertyId}/${uploadId}`,
     ]);
+    // media.uploaded is emitted with a deterministic id.
+    expect(inngest.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "media.uploaded",
+        id: expect.stringMatching(/^media\.uploaded-[0-9a-f-]{36}$/),
+        data: expect.objectContaining({
+          propertyId,
+          sectionId,
+          kind: "image",
+        }),
+      }),
+    );
+  });
+
+  it("still succeeds when the media.uploaded send fails", async () => {
+    ownedSection();
+    vi.spyOn(inngest, "send").mockRejectedValue(new Error("inngest down"));
+    const state = await finalizeImageUpload(input);
+    expect(state).toEqual({ status: "success" });
   });
 
   it("rejects content that is not an image and still cleans up", async () => {
@@ -404,6 +425,13 @@ describe("finalizeVideoUpload", () => {
         status: "uploaded",
       }),
     );
+    expect(inngest.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "media.uploaded",
+        id: `media.uploaded-${mediaId}`,
+        data: expect.objectContaining({ mediaId, kind: "video" }),
+      }),
+    );
   });
 
   it("is idempotent when the row already exists", async () => {
@@ -412,6 +440,13 @@ describe("finalizeVideoUpload", () => {
     const state = await finalizeVideoUpload(input);
     expect(state).toEqual({ status: "success" });
     expect(mocks.db.insert).not.toHaveBeenCalled();
+    // The existing return path also emits (the deterministic id dedupes).
+    expect(inngest.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "media.uploaded",
+        id: `media.uploaded-${mediaId}`,
+      }),
+    );
   });
 
   it("rejects video when Mux is not configured", async () => {
