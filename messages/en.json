@@ -140,6 +140,7 @@
     "statusNeedsReview": "Needs review",
     "statusPublished": "Published",
     "statusRejected": "Rejected",
+    "statusFailed": "Processing failed",
     "errorBatch": "You can upload at most 10 files at once.",
     "errorNotFound": "{name}: this section was not found.",
     "errorType": "{name}: this file type is not supported.",

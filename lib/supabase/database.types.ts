@@ -440,57 +440,69 @@ export type Database = {
         Row: {
           ai_caption: string | null;
           ai_tags: string[];
+          ai_visible_items: string[];
           alt: string | null;
           caption: string | null;
           created_at: string;
           deleted_at: string | null;
+          height: number | null;
           id: string;
           kind: Database["public"]["Enums"]["media_kind"];
           mux_asset_id: string | null;
           mux_playback_id: string | null;
           mux_upload_id: string | null;
+          processing_error: string | null;
           property_id: string;
           section_id: string;
           status: Database["public"]["Enums"]["media_status"];
           storage_path: string | null;
           updated_at: string;
+          width: number | null;
         };
         ComputedFields: never;
         Insert: {
           ai_caption?: string | null;
           ai_tags?: string[];
+          ai_visible_items?: string[];
           alt?: string | null;
           caption?: string | null;
           created_at?: string;
           deleted_at?: string | null;
+          height?: number | null;
           id?: string;
           kind: Database["public"]["Enums"]["media_kind"];
           mux_asset_id?: string | null;
           mux_playback_id?: string | null;
           mux_upload_id?: string | null;
+          processing_error?: string | null;
           property_id: string;
           section_id: string;
           status?: Database["public"]["Enums"]["media_status"];
           storage_path?: string | null;
           updated_at?: string;
+          width?: number | null;
         };
         Update: {
           ai_caption?: string | null;
           ai_tags?: string[];
+          ai_visible_items?: string[];
           alt?: string | null;
           caption?: string | null;
           created_at?: string;
           deleted_at?: string | null;
+          height?: number | null;
           id?: string;
           kind?: Database["public"]["Enums"]["media_kind"];
           mux_asset_id?: string | null;
           mux_playback_id?: string | null;
           mux_upload_id?: string | null;
+          processing_error?: string | null;
           property_id?: string;
           section_id?: string;
           status?: Database["public"]["Enums"]["media_status"];
           storage_path?: string | null;
           updated_at?: string;
+          width?: number | null;
         };
         Relationships: [
           {
@@ -976,7 +988,12 @@ export type Database = {
         | "faq";
       media_kind: "image" | "video";
       media_status:
-        "uploaded" | "processing" | "needs_review" | "published" | "rejected";
+        | "uploaded"
+        | "processing"
+        | "needs_review"
+        | "published"
+        | "rejected"
+        | "failed";
       message_role: "guest" | "assistant" | "host";
       notification_channel: "whatsapp" | "sms";
       notification_event:
@@ -1142,6 +1159,7 @@ export const Constants = {
         "needs_review",
         "published",
         "rejected",
+        "failed",
       ],
       message_role: ["guest", "assistant", "host"],
       notification_channel: ["whatsapp", "sms"],

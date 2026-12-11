@@ -140,6 +140,7 @@
     "statusNeedsReview": "À vérifier",
     "statusPublished": "Publié",
     "statusRejected": "Rejeté",
+    "statusFailed": "Échec du traitement",
     "errorBatch": "Vous pouvez téléverser au maximum 10 fichiers à la fois.",
     "errorNotFound": "{name} : cette section est introuvable.",
     "errorType": "{name} : ce type de fichier n’est pas pris en charge.",

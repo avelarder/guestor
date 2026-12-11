@@ -9,6 +9,7 @@ const STATUS_KEYS = {
   needs_review: "statusNeedsReview",
   published: "statusPublished",
   rejected: "statusRejected",
+  failed: "statusFailed",
 } as const;
 
 export async function SectionMediaList({

@@ -140,6 +140,7 @@
     "statusNeedsReview": "Prüfung nötig",
     "statusPublished": "Veröffentlicht",
     "statusRejected": "Abgelehnt",
+    "statusFailed": "Verarbeitung fehlgeschlagen",
     "errorBatch": "Sie können höchstens 10 Dateien gleichzeitig hochladen.",
     "errorNotFound": "{name}: Dieser Bereich wurde nicht gefunden.",
     "errorType": "{name}: Dieser Dateityp wird nicht unterstützt.",
