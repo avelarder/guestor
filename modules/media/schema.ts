@@ -77,7 +77,12 @@ export function validateFile(file: {
 
 export type MediaKind = "image" | "video";
 export type MediaStatus =
-  "uploaded" | "processing" | "needs_review" | "published" | "rejected";
+  | "uploaded"
+  | "processing"
+  | "needs_review"
+  | "published"
+  | "rejected"
+  | "failed";
 
 export type MediaAsset = {
   id: string;

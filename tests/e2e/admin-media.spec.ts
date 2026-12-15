@@ -23,10 +23,14 @@ async function createSection(page: Page, propertyUrl: string) {
   await page.getByRole("radio", { name: /^kitchen$/i }).click();
   await page.getByRole("button", { name: /create section/i }).click();
   await expect(page).toHaveURL(/\/sections$/);
-  await page
+  const editLink = page
     .getByRole("list", { name: /inside/i })
-    .getByRole("link", { name: /edit/i })
-    .click();
+    .getByRole("link", { name: /edit/i });
+  await expect(editLink).toHaveAttribute("href", /sections\/[0-9a-f-]{36}$/);
+  // Navigate via href: a click right after the create redirect can be lost
+  // on WebKit while the list re-renders. Section editing is covered by
+  // admin-sections.spec.ts.
+  await page.goto((await editLink.getAttribute("href"))!);
   await expect(page).toHaveURL(/sections\/[0-9a-f-]{36}$/);
   const match = page
     .url()

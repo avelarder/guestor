@@ -140,6 +140,7 @@
     "statusNeedsReview": "Necesita revisión",
     "statusPublished": "Publicado",
     "statusRejected": "Rechazado",
+    "statusFailed": "Error de procesamiento",
     "errorBatch": "Puedes subir como máximo 10 archivos a la vez.",
     "errorNotFound": "{name}: no se encontró la sección.",
     "errorType": "{name}: este tipo de archivo no es compatible.",

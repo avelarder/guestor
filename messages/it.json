@@ -140,6 +140,7 @@
     "statusNeedsReview": "Da rivedere",
     "statusPublished": "Pubblicato",
     "statusRejected": "Rifiutato",
+    "statusFailed": "Elaborazione non riuscita",
     "errorBatch": "Puoi caricare al massimo 10 file alla volta.",
     "errorNotFound": "{name}: questa sezione non è stata trovata.",
     "errorType": "{name}: questo tipo di file non è supportato.",
