@@ -3,7 +3,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => {
   const builder = () => {
     const b: Record<string, unknown> = {};
-    for (const method of ["update", "select", "eq", "in", "is", "lt"]) {
+    for (const method of [
+      "update",
+      "select",
+      "eq",
+      "in",
+      "is",
+      "lt",
+      "order",
+      "limit",
+      "maybeSingle",
+    ]) {
       b[method] = vi.fn(() => b);
     }
     b.then = (resolve: (v: unknown) => void) =>
@@ -22,7 +32,11 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: vi.fn(),
 }));
 
-import { markFailed, markProcessing } from "@/modules/media/repo";
+import {
+  listGuestSectionMedia,
+  markFailed,
+  markProcessing,
+} from "@/modules/media/repo";
 
 const mediaId = "a0000000-0000-4000-8000-0000000000aa";
 
@@ -52,5 +66,28 @@ describe("status guards", () => {
     expect(b.eq).toHaveBeenCalledWith("id", mediaId);
     expect(b.in).toHaveBeenCalledWith("status", ["uploaded", "processing"]);
     expect(b.is).toHaveBeenCalledWith("deleted_at", null);
+  });
+});
+
+describe("listGuestSectionMedia", () => {
+  const propertyId = "a0000000-0000-4000-8000-0000000000bb";
+  const sectionId = "a0000000-0000-4000-8000-0000000000cc";
+
+  it("filters by property, section, published status and deleted_at", async () => {
+    const b = mocks.builder();
+    mocks.from.mockImplementationOnce(() => b);
+    await listGuestSectionMedia(propertyId, sectionId);
+    expect(mocks.from).toHaveBeenCalledWith("media_assets");
+    expect(b.eq).toHaveBeenCalledWith("property_id", propertyId);
+    expect(b.eq).toHaveBeenCalledWith("section_id", sectionId);
+    expect(b.eq).toHaveBeenCalledWith("status", "published");
+    expect(b.is).toHaveBeenCalledWith("deleted_at", null);
+    expect(b.order).toHaveBeenCalledWith("created_at", { ascending: true });
+    expect(b.limit).toHaveBeenCalledWith(50);
+  });
+
+  it("returns [] for malformed ids without querying", async () => {
+    await listGuestSectionMedia("not-a-uuid", sectionId);
+    expect(mocks.from).not.toHaveBeenCalled();
   });
 });

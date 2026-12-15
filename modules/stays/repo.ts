@@ -111,6 +111,7 @@ export type TeaserProperty = {
   slug: string;
   name: string;
   defaultLocale: Locale;
+  coverMediaId: string | null;
 };
 
 export async function getTeaserPropertyBySlug(
@@ -119,7 +120,7 @@ export async function getTeaserPropertyBySlug(
   const supabase = createServiceRoleClient();
   const { data, error } = await supabase
     .from("properties")
-    .select("id, slug, name, default_locale")
+    .select("id, slug, name, default_locale, cover_media_id")
     .eq("slug", slug)
     .is("deleted_at", null)
     .maybeSingle();
@@ -130,6 +131,7 @@ export async function getTeaserPropertyBySlug(
     slug: data.slug,
     name: data.name,
     defaultLocale: data.default_locale,
+    coverMediaId: data.cover_media_id,
   };
 }
 

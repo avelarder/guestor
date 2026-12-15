@@ -94,6 +94,42 @@ async function seedAndUnlock(
     .single();
   if (sectionError) throw sectionError;
 
+  // A published image and video so the gallery is exercised under the
+  // budget (issue #16). The image needs a real object in the media bucket.
+  const jpeg = Buffer.from(
+    "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQBAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhADEAAAAT8n/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AqA//2Q==",
+    "base64",
+  );
+  const imagePath = `${property.id}/${section.id}/${crypto.randomUUID()}.jpg`;
+  const { error: uploadError } = await supabase.storage
+    .from("media")
+    .upload(imagePath, jpeg, { contentType: "image/jpeg" });
+  if (uploadError) throw uploadError;
+  const { error: mediaError } = await supabase.from("media_assets").insert([
+    {
+      property_id: property.id,
+      section_id: section.id,
+      kind: "image",
+      status: "published",
+      storage_path: imagePath,
+      caption: "Budget photo",
+      alt: "Budget photo alt",
+      width: 64,
+      height: 48,
+    },
+    {
+      property_id: property.id,
+      section_id: section.id,
+      kind: "video",
+      status: "published",
+      mux_upload_id: `mux-upload-${crypto.randomUUID()}`,
+      mux_playback_id: "budgetplay01",
+      caption: "Budget video",
+      alt: "Budget video alt",
+    },
+  ]);
+  if (mediaError) throw mediaError;
+
   const checkOut = new Date(Date.now() + 3 * 86_400_000);
   const { data: stay, error: stayError } = await supabase
     .from("stays")

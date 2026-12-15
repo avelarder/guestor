@@ -453,6 +453,7 @@ export type Database = {
           mux_upload_id: string | null;
           processing_error: string | null;
           property_id: string;
+          reviewed_at: string | null;
           section_id: string;
           status: Database["public"]["Enums"]["media_status"];
           storage_path: string | null;
@@ -476,6 +477,7 @@ export type Database = {
           mux_upload_id?: string | null;
           processing_error?: string | null;
           property_id: string;
+          reviewed_at?: string | null;
           section_id: string;
           status?: Database["public"]["Enums"]["media_status"];
           storage_path?: string | null;
@@ -498,6 +500,7 @@ export type Database = {
           mux_upload_id?: string | null;
           processing_error?: string | null;
           property_id?: string;
+          reviewed_at?: string | null;
           section_id?: string;
           status?: Database["public"]["Enums"]["media_status"];
           storage_path?: string | null;

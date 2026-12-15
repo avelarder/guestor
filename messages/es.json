@@ -148,7 +148,27 @@
     "errorSizeVideo": "{name}: los vídeos pueden tener como máximo 1 GB.",
     "errorInvalidImage": "{name}: el archivo no es una imagen válida.",
     "errorVideoUnavailable": "{name}: la subida de vídeos aún no está disponible.",
-    "errorUploadFailed": "{name}: la subida falló. Inténtalo de nuevo."
+    "errorUploadFailed": "{name}: la subida falló. Inténtalo de nuevo.",
+    "reviewTitle": "Revisar medios",
+    "reviewLink": "Revisar medios ({count})",
+    "reviewEmpty": "No hay nada que revisar ahora.",
+    "reviewListLabel": "Medios pendientes de revisión",
+    "backToProperty": "Volver a la propiedad",
+    "captionLabel": "Pie de foto",
+    "altLabel": "Texto alternativo",
+    "tagsLabel": "Etiquetas",
+    "visibleItemsLabel": "Elementos visibles",
+    "approve": "Aprobar y publicar",
+    "saving": "Guardando…",
+    "reject": "Rechazar",
+    "rejectConfirm": "Confirmar rechazo",
+    "cancel": "Cancelar",
+    "errorAlreadyReviewed": "Este medio ya fue revisado.",
+    "errorInvalid": "Revisa el pie de foto y el texto alternativo.",
+    "errorNotCoverable": "Solo las fotos publicadas pueden ser portada.",
+    "errorMediaNotFound": "No se encontró este medio.",
+    "coverBadge": "Portada",
+    "setCover": "Usar como portada"
   },
   "sections": {
     "title": "Secciones",
@@ -480,6 +500,7 @@
     "schedulesTitle": "Horarios",
     "emergencyTitle": "Emergencias",
     "manualLink": "Manual",
-    "checkoutNote": "Sal antes de esta hora"
+    "checkoutNote": "Sal antes de esta hora",
+    "galleryLabel": "Fotos y vídeos"
   }
 }

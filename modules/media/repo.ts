@@ -1,7 +1,13 @@
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { createClient } from "@/lib/supabase/server";
 
-import type { MediaAsset, MediaKind, MediaStatus } from "./schema";
+import type {
+  GuestMediaRow,
+  MediaAsset,
+  MediaKind,
+  MediaStatus,
+  ReviewQueueItem,
+} from "./schema";
 
 export const MEDIA_BUCKET = "media";
 
@@ -355,6 +361,247 @@ export async function listIncomingObjects(): Promise<IncomingObject[]> {
     }
   }
   return objects;
+}
+
+// ---------------------------------------------------------------------------
+// Review queue (issue #16). Admin reads/writes use the RLS client so
+// cross-tenant ids behave as not found; guest reads use the service role
+// filtered by the verified session's property_id.
+// ---------------------------------------------------------------------------
+
+const REVIEW_COLUMNS =
+  "id, property_id, section_id, kind, storage_path, mux_upload_id, mux_asset_id, mux_playback_id, status, created_at, ai_caption, ai_tags, ai_visible_items, sections!media_assets_section_id_property_id_fkey(name)";
+
+type ReviewRow = MediaProcessingRow & {
+  ai_caption: string | null;
+  ai_tags: string[] | null;
+  ai_visible_items: string[] | null;
+  sections: { name: string } | null;
+};
+
+function toReviewQueueItem(row: ReviewRow): ReviewQueueItem {
+  return {
+    ...toMediaForProcessing(row),
+    sectionName: row.sections?.name ?? "",
+    aiCaption: row.ai_caption,
+    aiTags: row.ai_tags ?? [],
+    aiVisibleItems: row.ai_visible_items ?? [],
+  };
+}
+
+export async function listReviewQueue(
+  propertyId: string,
+): Promise<ReviewQueueItem[]> {
+  if (!UUID_PATTERN.test(propertyId)) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("media_assets")
+    .select(REVIEW_COLUMNS)
+    .eq("property_id", propertyId)
+    .eq("status", "needs_review")
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map((row) => toReviewQueueItem(row as ReviewRow));
+}
+
+export async function countPendingReview(propertyId: string): Promise<number> {
+  if (!UUID_PATTERN.test(propertyId)) return 0;
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("media_assets")
+    .select("id", { count: "exact", head: true })
+    .eq("property_id", propertyId)
+    .eq("status", "needs_review")
+    .is("deleted_at", null);
+  if (error) throw error;
+  return count ?? 0;
+}
+
+// Returns the updated row, or null when the media is not in needs_review
+// (already reviewed, deleted, or not owned by this admin).
+export async function approveMedia(
+  propertyId: string,
+  mediaId: string,
+  caption: string,
+  alt: string,
+): Promise<MediaAsset | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("media_assets")
+    .update({
+      status: "published",
+      caption,
+      alt,
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id", mediaId)
+    .eq("property_id", propertyId)
+    .eq("status", "needs_review")
+    .is("deleted_at", null)
+    .select(MEDIA_COLUMNS);
+  if (error) throw error;
+  const row = (data ?? [])[0] as MediaRow | undefined;
+  return row ? toMediaAsset(row) : null;
+}
+
+export async function rejectMedia(
+  propertyId: string,
+  mediaId: string,
+): Promise<MediaAsset | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("media_assets")
+    .update({
+      status: "rejected",
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id", mediaId)
+    .eq("property_id", propertyId)
+    .eq("status", "needs_review")
+    .is("deleted_at", null)
+    .select(MEDIA_COLUMNS);
+  if (error) throw error;
+  const row = (data ?? [])[0] as MediaRow | undefined;
+  return row ? toMediaAsset(row) : null;
+}
+
+// Used to distinguish "already reviewed" from "not found" after a
+// conditional update matched zero rows.
+export async function mediaExistsForProperty(
+  propertyId: string,
+  mediaId: string,
+): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("media_assets")
+    .select("id")
+    .eq("id", mediaId)
+    .eq("property_id", propertyId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  return data !== null;
+}
+
+export async function getCoverMediaId(
+  propertyId: string,
+): Promise<string | null> {
+  if (!UUID_PATTERN.test(propertyId)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("properties")
+    .select("cover_media_id")
+    .eq("id", propertyId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.cover_media_id ?? null;
+}
+
+// Sets the cover only when the media is a published, non-deleted image of
+// the property; the composite FK would reject a cross-property id anyway.
+export async function setPropertyCover(
+  propertyId: string,
+  mediaId: string,
+): Promise<boolean> {
+  const supabase = await createClient();
+  const { data: media, error: mediaError } = await supabase
+    .from("media_assets")
+    .select("id")
+    .eq("id", mediaId)
+    .eq("property_id", propertyId)
+    .eq("kind", "image")
+    .eq("status", "published")
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (mediaError) throw mediaError;
+  if (!media) return false;
+  const { data, error } = await supabase
+    .from("properties")
+    .update({ cover_media_id: mediaId })
+    .eq("id", propertyId)
+    .is("deleted_at", null)
+    .select("id");
+  if (error) throw error;
+  return (data ?? []).length > 0;
+}
+
+// --- Guest reads: service role, always scoped to the session property ---
+
+const GUEST_MEDIA_COLUMNS =
+  "id, kind, caption, alt, storage_path, mux_playback_id, width, height";
+
+type GuestMediaDbRow = {
+  id: string;
+  kind: MediaKind;
+  caption: string | null;
+  alt: string | null;
+  storage_path: string | null;
+  mux_playback_id: string | null;
+  width: number | null;
+  height: number | null;
+};
+
+function toGuestMediaRow(row: GuestMediaDbRow): GuestMediaRow {
+  return {
+    id: row.id,
+    kind: row.kind,
+    caption: row.caption,
+    alt: row.alt,
+    storagePath: row.storage_path,
+    muxPlaybackId: row.mux_playback_id,
+    width: row.width,
+    height: row.height,
+  };
+}
+
+export async function listGuestSectionMedia(
+  propertyId: string,
+  sectionId: string,
+): Promise<GuestMediaRow[]> {
+  if (!UUID_PATTERN.test(propertyId) || !UUID_PATTERN.test(sectionId)) {
+    return [];
+  }
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from("media_assets")
+    .select(GUEST_MEDIA_COLUMNS)
+    .eq("property_id", propertyId)
+    .eq("section_id", sectionId)
+    .eq("status", "published")
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true })
+    .limit(50);
+  if (error) throw error;
+  return (data ?? []).map((row) => toGuestMediaRow(row as GuestMediaDbRow));
+}
+
+// Returns the cover media only when it is a published, non-deleted image.
+export async function getGuestCoverMedia(
+  propertyId: string,
+): Promise<GuestMediaRow | null> {
+  if (!UUID_PATTERN.test(propertyId)) return null;
+  const supabase = createServiceRoleClient();
+  const { data: property, error: propertyError } = await supabase
+    .from("properties")
+    .select("cover_media_id")
+    .eq("id", propertyId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (propertyError) throw propertyError;
+  if (!property?.cover_media_id) return null;
+  const { data, error } = await supabase
+    .from("media_assets")
+    .select(GUEST_MEDIA_COLUMNS)
+    .eq("id", property.cover_media_id)
+    .eq("property_id", propertyId)
+    .eq("kind", "image")
+    .eq("status", "published")
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toGuestMediaRow(data as GuestMediaDbRow) : null;
 }
 
 export async function createSignedReadUrls(

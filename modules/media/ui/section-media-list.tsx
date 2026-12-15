@@ -1,7 +1,13 @@
 import { Video } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { createSignedReadUrls, listSectionMedia } from "../repo";
+import {
+  createSignedReadUrls,
+  getCoverMediaId,
+  listSectionMedia,
+} from "../repo";
+
+import { SetCoverButton } from "./set-cover-button";
 
 const STATUS_KEYS = {
   uploaded: "statusUploaded",
@@ -20,7 +26,10 @@ export async function SectionMediaList({
   sectionId: string;
 }) {
   const t = await getTranslations("media");
-  const items = await listSectionMedia(propertyId, sectionId);
+  const [items, coverMediaId] = await Promise.all([
+    listSectionMedia(propertyId, sectionId),
+    getCoverMediaId(propertyId),
+  ]);
 
   if (items.length === 0) {
     return <p className="text-muted-foreground text-sm">{t("empty")}</p>;
@@ -57,8 +66,21 @@ export async function SectionMediaList({
           <span className="truncate text-sm">
             {item.kind === "image" ? t("imageBadge") : t("videoBadge")}
           </span>
-          <span className="text-muted-foreground ml-auto shrink-0 rounded-full border px-2 py-0.5 text-xs">
-            {t(STATUS_KEYS[item.status])}
+          <span className="ml-auto flex shrink-0 items-center gap-2">
+            {item.id === coverMediaId ? (
+              <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs font-medium">
+                {t("coverBadge")}
+              </span>
+            ) : item.kind === "image" && item.status === "published" ? (
+              <SetCoverButton
+                propertyId={propertyId}
+                sectionId={sectionId}
+                mediaId={item.id}
+              />
+            ) : null}
+            <span className="text-muted-foreground rounded-full border px-2 py-0.5 text-xs">
+              {t(STATUS_KEYS[item.status])}
+            </span>
           </span>
         </li>
       ))}

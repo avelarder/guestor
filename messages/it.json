@@ -148,7 +148,27 @@
     "errorSizeVideo": "{name}: i video possono essere al massimo di 1 GB.",
     "errorInvalidImage": "{name}: il file non è un’immagine valida.",
     "errorVideoUnavailable": "{name}: il caricamento dei video non è ancora disponibile.",
-    "errorUploadFailed": "{name}: il caricamento non è riuscito. Riprova."
+    "errorUploadFailed": "{name}: il caricamento non è riuscito. Riprova.",
+    "reviewTitle": "Revisiona media",
+    "reviewLink": "Revisiona media ({count})",
+    "reviewEmpty": "Niente da revisionare al momento.",
+    "reviewListLabel": "Media in attesa di revisione",
+    "backToProperty": "Torna alla proprietà",
+    "captionLabel": "Didascalia",
+    "altLabel": "Testo alternativo",
+    "tagsLabel": "Tag",
+    "visibleItemsLabel": "Elementi visibili",
+    "approve": "Approva e pubblica",
+    "saving": "Salvataggio…",
+    "reject": "Rifiuta",
+    "rejectConfirm": "Conferma rifiuto",
+    "cancel": "Annulla",
+    "errorAlreadyReviewed": "Questo media è già stato revisionato.",
+    "errorInvalid": "Controlla didascalia e testo alternativo.",
+    "errorNotCoverable": "Solo le foto pubblicate possono essere la copertina.",
+    "errorMediaNotFound": "Questo media non è stato trovato.",
+    "coverBadge": "Copertina",
+    "setCover": "Imposta come copertina"
   },
   "sections": {
     "title": "Sezioni",
@@ -480,6 +500,7 @@
     "schedulesTitle": "Orari",
     "emergencyTitle": "Emergenze",
     "manualLink": "Manuale",
-    "checkoutNote": "Lascia l'alloggio entro quest'ora"
+    "checkoutNote": "Lascia l'alloggio entro quest'ora",
+    "galleryLabel": "Foto e video"
   }
 }

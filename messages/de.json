@@ -148,7 +148,27 @@
     "errorSizeVideo": "{name}: Videos dürfen höchstens 1 GB groß sein.",
     "errorInvalidImage": "{name}: Die Datei ist kein gültiges Bild.",
     "errorVideoUnavailable": "{name}: Video-Uploads sind noch nicht verfügbar.",
-    "errorUploadFailed": "{name}: Der Upload ist fehlgeschlagen. Bitte erneut versuchen."
+    "errorUploadFailed": "{name}: Der Upload ist fehlgeschlagen. Bitte erneut versuchen.",
+    "reviewTitle": "Medien prüfen",
+    "reviewLink": "Medien prüfen ({count})",
+    "reviewEmpty": "Derzeit nichts zu prüfen.",
+    "reviewListLabel": "Medien zur Überprüfung",
+    "backToProperty": "Zurück zur Unterkunft",
+    "captionLabel": "Bildunterschrift",
+    "altLabel": "Alt-Text",
+    "tagsLabel": "Tags",
+    "visibleItemsLabel": "Sichtbare Elemente",
+    "approve": "Genehmigen und veröffentlichen",
+    "saving": "Speichern…",
+    "reject": "Ablehnen",
+    "rejectConfirm": "Ablehnung bestätigen",
+    "cancel": "Abbrechen",
+    "errorAlreadyReviewed": "Dieses Medium wurde bereits geprüft.",
+    "errorInvalid": "Bitte Bildunterschrift und Alt-Text prüfen.",
+    "errorNotCoverable": "Nur veröffentlichte Fotos können Titelbild sein.",
+    "errorMediaNotFound": "Dieses Medium wurde nicht gefunden.",
+    "coverBadge": "Titelbild",
+    "setCover": "Als Titelbild festlegen"
   },
   "sections": {
     "title": "Bereiche",
@@ -480,6 +500,7 @@
     "schedulesTitle": "Zeiten",
     "emergencyTitle": "Notfall",
     "manualLink": "Anleitung",
-    "checkoutNote": "Bitte bis zu dieser Zeit auschecken"
+    "checkoutNote": "Bitte bis zu dieser Zeit auschecken",
+    "galleryLabel": "Fotos und Videos"
   }
 }
