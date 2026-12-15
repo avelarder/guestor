@@ -148,7 +148,27 @@
     "errorSizeVideo": "{name}: videos can be at most 1 GB.",
     "errorInvalidImage": "{name}: the file is not a valid image.",
     "errorVideoUnavailable": "{name}: video uploads are not available yet.",
-    "errorUploadFailed": "{name}: the upload failed. Please try again."
+    "errorUploadFailed": "{name}: the upload failed. Please try again.",
+    "reviewTitle": "Review media",
+    "reviewLink": "Review media ({count})",
+    "reviewEmpty": "Nothing to review right now.",
+    "reviewListLabel": "Media awaiting review",
+    "backToProperty": "Back to property",
+    "captionLabel": "Caption",
+    "altLabel": "Alt text",
+    "tagsLabel": "Tags",
+    "visibleItemsLabel": "Visible items",
+    "approve": "Approve & publish",
+    "saving": "Saving…",
+    "reject": "Reject",
+    "rejectConfirm": "Confirm rejection",
+    "cancel": "Cancel",
+    "errorAlreadyReviewed": "This media was already reviewed.",
+    "errorInvalid": "Check the caption and alt text.",
+    "errorNotCoverable": "Only published photos can be the cover.",
+    "errorMediaNotFound": "This media item was not found.",
+    "coverBadge": "Cover",
+    "setCover": "Set as cover"
   },
   "sections": {
     "title": "Sections",
@@ -480,6 +500,7 @@
     "schedulesTitle": "Schedules",
     "emergencyTitle": "Emergency",
     "manualLink": "Manual",
-    "checkoutNote": "Please leave by this time"
+    "checkoutNote": "Please leave by this time",
+    "galleryLabel": "Photos and videos"
   }
 }

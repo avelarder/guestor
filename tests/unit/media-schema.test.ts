@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  approveMediaSchema,
+  rejectMediaSchema,
+  setCoverSchema,
   ACCEPTED_MIME_TYPES,
   IMAGE_MIME_TYPES,
   isImageMimeType,
@@ -108,6 +111,72 @@ describe("uploadRequestSchema", () => {
       uploadRequestSchema.safeParse({ ...valid, fileName: " " }).success,
     ).toBe(false);
     expect(uploadRequestSchema.safeParse({ ...valid, size: -1 }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("approveMediaSchema", () => {
+  const valid = {
+    propertyId: "a0000000-0000-0000-0000-000000000010",
+    mediaId: "a0000000-0000-0000-0000-0000000000aa",
+    caption: "The pool",
+    alt: "Outdoor pool",
+  };
+
+  it("accepts a valid approve input", () => {
+    expect(approveMediaSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("trims caption and alt", () => {
+    const parsed = approveMediaSchema.parse({
+      ...valid,
+      caption: "  pool  ",
+      alt: "  alt  ",
+    });
+    expect(parsed.caption).toBe("pool");
+    expect(parsed.alt).toBe("alt");
+  });
+
+  it("rejects blank, over-long caption and over-long alt", () => {
+    expect(
+      approveMediaSchema.safeParse({ ...valid, caption: "   " }).success,
+    ).toBe(false);
+    expect(
+      approveMediaSchema.safeParse({ ...valid, caption: "x".repeat(501) })
+        .success,
+    ).toBe(false);
+    expect(
+      approveMediaSchema.safeParse({ ...valid, alt: "x".repeat(251) }).success,
+    ).toBe(false);
+    expect(approveMediaSchema.safeParse({ ...valid, alt: "" }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects malformed ids", () => {
+    expect(
+      approveMediaSchema.safeParse({ ...valid, mediaId: "nope" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("rejectMediaSchema and setCoverSchema", () => {
+  const ids = {
+    propertyId: "a0000000-0000-0000-0000-000000000010",
+    sectionId: "a0000000-0000-0000-0000-000000000011",
+    mediaId: "a0000000-0000-0000-0000-0000000000aa",
+  };
+
+  it("accepts uuid ids and rejects malformed ones", () => {
+    expect(
+      rejectMediaSchema.safeParse({
+        propertyId: ids.propertyId,
+        mediaId: ids.mediaId,
+      }).success,
+    ).toBe(true);
+    expect(setCoverSchema.safeParse(ids).success).toBe(true);
+    expect(setCoverSchema.safeParse({ ...ids, mediaId: "bad" }).success).toBe(
       false,
     );
   });

@@ -75,6 +75,30 @@ export function validateFile(file: {
   return "errorType";
 }
 
+export const approveMediaSchema = z.object({
+  propertyId: z.string().regex(UUID_PATTERN, "errorNotFound"),
+  mediaId: z.string().regex(UUID_PATTERN, "errorNotFound"),
+  caption: z.string().trim().min(1).max(500),
+  alt: z.string().trim().min(1).max(250),
+});
+
+export type ApproveMediaInput = z.infer<typeof approveMediaSchema>;
+
+export const rejectMediaSchema = z.object({
+  propertyId: z.string().regex(UUID_PATTERN, "errorNotFound"),
+  mediaId: z.string().regex(UUID_PATTERN, "errorNotFound"),
+});
+
+export type RejectMediaInput = z.infer<typeof rejectMediaSchema>;
+
+export const setCoverSchema = z.object({
+  propertyId: z.string().regex(UUID_PATTERN, "errorNotFound"),
+  sectionId: z.string().regex(UUID_PATTERN, "errorNotFound"),
+  mediaId: z.string().regex(UUID_PATTERN, "errorNotFound"),
+});
+
+export type SetCoverInput = z.infer<typeof setCoverSchema>;
+
 export type MediaKind = "image" | "video";
 export type MediaStatus =
   | "uploaded"
@@ -95,3 +119,43 @@ export type MediaAsset = {
   muxPlaybackId: string | null;
   status: MediaStatus;
 };
+
+export type ReviewQueueItem = MediaAsset & {
+  createdAt: string;
+  sectionName: string;
+  aiCaption: string | null;
+  aiTags: string[];
+  aiVisibleItems: string[];
+};
+
+export type GuestMediaRow = {
+  id: string;
+  kind: MediaKind;
+  caption: string | null;
+  alt: string | null;
+  storagePath: string | null;
+  muxPlaybackId: string | null;
+  width: number | null;
+  height: number | null;
+};
+
+export type GalleryItem =
+  | {
+      kind: "image";
+      id: string;
+      src: string;
+      srcSet: string;
+      sizes: string;
+      width: number | null;
+      height: number | null;
+      caption: string | null;
+      alt: string;
+    }
+  | {
+      kind: "video";
+      id: string;
+      src: string;
+      poster: string;
+      caption: string | null;
+      alt: string;
+    };

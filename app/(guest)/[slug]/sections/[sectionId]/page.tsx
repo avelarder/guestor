@@ -10,6 +10,8 @@ import { GallerySlot } from "@/modules/guest/ui/gallery-slot";
 import { GuestShell } from "@/modules/guest/ui/guest-shell";
 import { KnowledgeCard } from "@/modules/guest/ui/knowledge-card";
 import { listGuestKnowledgeItems } from "@/modules/knowledge/repo";
+import { listGuestSectionMedia } from "@/modules/media/repo";
+import { buildGalleryItems } from "@/modules/media/service";
 import { getGuestProperty } from "@/modules/properties/repo";
 import { getGuestSection } from "@/modules/sections/repo";
 import { resolveSectionIcon } from "@/modules/sections/icons";
@@ -30,10 +32,11 @@ export async function generateMetadata({
 async function SectionContent({ params }: { params: Params }) {
   const { slug, sectionId } = await params;
   const session = await requireGuestSession(slug);
-  const [property, section, items] = await Promise.all([
+  const [property, section, items, mediaRows] = await Promise.all([
     getGuestProperty(session.propertyId),
     getGuestSection(session.propertyId, sectionId),
     listGuestKnowledgeItems(session.propertyId, { stayVerified: true }),
+    listGuestSectionMedia(session.propertyId, sectionId),
   ]);
   // A section from another property, a deleted section, or a malformed id
   // all surface as null here → 404.
@@ -45,6 +48,7 @@ async function SectionContent({ params }: { params: Params }) {
     "aria-hidden": true,
   });
   const cards = items.filter((i) => i.sectionId === section.id);
+  const galleryItems = await buildGalleryItems(mediaRows);
 
   return (
     <GuestShell>
@@ -70,7 +74,7 @@ async function SectionContent({ params }: { params: Params }) {
         {t("askAboutRoom")} · {t("comingSoon")}
       </button>
 
-      <GallerySlot media={[]} />
+      <GallerySlot items={galleryItems} />
 
       {cards.length === 0 ? (
         <p className="text-muted-foreground text-sm">{t("sectionEmpty")}</p>

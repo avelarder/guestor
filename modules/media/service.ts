@@ -7,6 +7,8 @@ import * as Sentry from "@sentry/nextjs";
 import { env } from "@/lib/env";
 import {
   inngest,
+  mediaApprovedEvent,
+  mediaApprovedEventId,
   mediaUploadedEvent,
   mediaUploadedEventId,
 } from "@/lib/inngest/client";
@@ -15,13 +17,19 @@ import { logger } from "@/lib/telemetry";
 
 import {
   createSignedUpload,
+  createSignedVariantUrl,
   downloadObject,
   findMediaByMuxUploadId,
   insertMediaAsset,
   removeObjects,
   uploadObject,
 } from "./repo";
-import { MAX_IMAGE_BYTES } from "./schema";
+import {
+  type GalleryItem,
+  type GuestMediaRow,
+  MAX_IMAGE_BYTES,
+} from "./schema";
+import { getVariantTransform } from "./variants";
 
 export class MediaNotFoundError extends Error {
   constructor() {
@@ -152,6 +160,103 @@ export async function emitMediaUploaded(input: {
       extra: { mediaId: input.mediaId },
     });
   }
+}
+
+// Best effort, like media.uploaded: #19 reconciles from published rows, so
+// a failed send must never fail the approve itself.
+export async function emitMediaApproved(input: {
+  mediaId: string;
+  propertyId: string;
+  sectionId: string;
+  kind: "image" | "video";
+}): Promise<void> {
+  try {
+    await inngest.send(
+      mediaApprovedEvent.create(
+        {
+          mediaId: input.mediaId,
+          propertyId: input.propertyId,
+          sectionId: input.sectionId,
+          kind: input.kind,
+        },
+        { id: mediaApprovedEventId(input.mediaId) },
+      ),
+    );
+  } catch (error) {
+    logger.warn("media.approved send failed", {
+      mediaId: input.mediaId,
+      error,
+    });
+    Sentry.captureMessage("media.approved send failed", {
+      level: "warning",
+      extra: { mediaId: input.mediaId },
+    });
+  }
+}
+
+const GALLERY_SIZES = "(min-width: 768px) 50vw, 100vw";
+
+// Builds the guest gallery view model. Items whose signed URL cannot be
+// produced and videos without a playback id are skipped.
+export async function buildGalleryItems(
+  rows: GuestMediaRow[],
+): Promise<GalleryItem[]> {
+  const items = await Promise.all(
+    rows.map(async (row): Promise<GalleryItem | null> => {
+      if (row.kind === "video") {
+        if (!row.muxPlaybackId) return null;
+        return {
+          kind: "video",
+          id: row.id,
+          src: `https://stream.mux.com/${row.muxPlaybackId}.m3u8`,
+          poster: `https://image.mux.com/${row.muxPlaybackId}/thumbnail.webp?width=960`,
+          caption: row.caption,
+          alt: row.alt ?? "",
+        };
+      }
+      if (!row.storagePath) return null;
+      const [medium, large] = await Promise.all([
+        createSignedVariantUrl(
+          row.storagePath,
+          getVariantTransform("medium"),
+          3600,
+        ),
+        createSignedVariantUrl(
+          row.storagePath,
+          getVariantTransform("large"),
+          3600,
+        ),
+      ]);
+      if (!medium || !large) return null;
+      return {
+        kind: "image",
+        id: row.id,
+        src: medium,
+        srcSet: `${medium} 960w, ${large} 1920w`,
+        sizes: GALLERY_SIZES,
+        width: row.width,
+        height: row.height,
+        caption: row.caption,
+        alt: row.alt ?? "",
+      };
+    }),
+  );
+  return items.filter((item) => item !== null);
+}
+
+// Teaser cover: the large variant of the property's published cover image,
+// or null to keep the gradient placeholder.
+export async function getTeaserCoverImage(
+  cover: GuestMediaRow | null,
+): Promise<{ src: string; alt: string } | null> {
+  if (!cover || cover.kind !== "image" || !cover.storagePath) return null;
+  const src = await createSignedVariantUrl(
+    cover.storagePath,
+    getVariantTransform("large"),
+    3600,
+  );
+  if (!src) return null;
+  return { src, alt: cover.alt ?? "" };
 }
 
 export async function createImageUploadTarget(propertyId: string): Promise<{

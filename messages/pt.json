@@ -148,7 +148,27 @@
     "errorSizeVideo": "{name}: os vídeos podem ter no máximo 1 GB.",
     "errorInvalidImage": "{name}: o ficheiro não é uma imagem válida.",
     "errorVideoUnavailable": "{name}: o carregamento de vídeos ainda não está disponível.",
-    "errorUploadFailed": "{name}: o carregamento falhou. Tente novamente."
+    "errorUploadFailed": "{name}: o carregamento falhou. Tente novamente.",
+    "reviewTitle": "Rever conteúdo multimédia",
+    "reviewLink": "Rever conteúdo multimédia ({count})",
+    "reviewEmpty": "Nada para rever de momento.",
+    "reviewListLabel": "Conteúdo multimédia por rever",
+    "backToProperty": "Voltar à propriedade",
+    "captionLabel": "Legenda",
+    "altLabel": "Texto alternativo",
+    "tagsLabel": "Etiquetas",
+    "visibleItemsLabel": "Itens visíveis",
+    "approve": "Aprovar e publicar",
+    "saving": "A guardar…",
+    "reject": "Rejeitar",
+    "rejectConfirm": "Confirmar rejeição",
+    "cancel": "Cancelar",
+    "errorAlreadyReviewed": "Este conteúdo já foi revisto.",
+    "errorInvalid": "Verifique a legenda e o texto alternativo.",
+    "errorNotCoverable": "Apenas fotografias publicadas podem ser a capa.",
+    "errorMediaNotFound": "Este conteúdo não foi encontrado.",
+    "coverBadge": "Capa",
+    "setCover": "Definir como capa"
   },
   "sections": {
     "title": "Secções",
@@ -480,6 +500,7 @@
     "schedulesTitle": "Horários",
     "emergencyTitle": "Emergência",
     "manualLink": "Manual",
-    "checkoutNote": "Saia antes desta hora"
+    "checkoutNote": "Saia antes desta hora",
+    "galleryLabel": "Fotos e vídeos"
   }
 }

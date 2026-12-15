@@ -1,7 +1,8 @@
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
+  buildGalleryItems,
   InvalidImageError,
   prepareVisionImage,
   processImage,
@@ -131,5 +132,100 @@ describe("prepareVisionImage", () => {
     expect(Math.max(meta.width ?? 0, meta.height ?? 0)).toBeLessThanOrEqual(
       1024,
     );
+  });
+});
+
+const storageMocks = vi.hoisted(() => ({
+  createSignedUrl: vi.fn(),
+}));
+
+vi.mock("@/lib/supabase/service-role", () => ({
+  createServiceRoleClient: vi.fn(() => ({
+    storage: { from: vi.fn(() => storageMocks) },
+  })),
+}));
+
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: vi.fn(),
+}));
+
+describe("buildGalleryItems", () => {
+  it("builds srcset images and mux videos, skipping unsigned rows", async () => {
+    storageMocks.createSignedUrl.mockImplementation(
+      async (_path: string, _exp: number, opts: { transform: unknown }) => {
+        const width = (opts.transform as { width?: number }).width;
+        if (_path === "p/s/unsigned.jpg") {
+          return { data: null, error: { message: "nope" } };
+        }
+        return {
+          data: { signedUrl: `https://signed/${_path}?w=${width}` },
+          error: null,
+        };
+      },
+    );
+
+    const items = await buildGalleryItems([
+      {
+        id: "i1",
+        kind: "image",
+        caption: "Pool",
+        alt: "Outdoor pool",
+        storagePath: "p/s/pool.jpg",
+        muxPlaybackId: null,
+        width: 1600,
+        height: 900,
+      },
+      {
+        id: "i2",
+        kind: "image",
+        caption: "Gone",
+        alt: "Gone",
+        storagePath: "p/s/unsigned.jpg",
+        muxPlaybackId: null,
+        width: null,
+        height: null,
+      },
+      {
+        id: "v1",
+        kind: "video",
+        caption: "Tour",
+        alt: "Video tour",
+        storagePath: null,
+        muxPlaybackId: "play123",
+        width: 1920,
+        height: 1080,
+      },
+      {
+        id: "v2",
+        kind: "video",
+        caption: "No playback",
+        alt: "No playback",
+        storagePath: null,
+        muxPlaybackId: null,
+        width: null,
+        height: null,
+      },
+    ]);
+
+    expect(items).toHaveLength(2);
+    const image = items[0]!;
+    expect(image.kind).toBe("image");
+    if (image.kind === "image") {
+      expect(image.src).toBe("https://signed/p/s/pool.jpg?w=960");
+      expect(image.srcSet).toBe(
+        "https://signed/p/s/pool.jpg?w=960 960w, https://signed/p/s/pool.jpg?w=1920 1920w",
+      );
+      expect(image.sizes).toBe("(min-width: 768px) 50vw, 100vw");
+      expect(image.width).toBe(1600);
+      expect(image.height).toBe(900);
+    }
+    const video = items[1]!;
+    expect(video.kind).toBe("video");
+    if (video.kind === "video") {
+      expect(video.src).toBe("https://stream.mux.com/play123.m3u8");
+      expect(video.poster).toBe(
+        "https://image.mux.com/play123/thumbnail.webp?width=960",
+      );
+    }
   });
 });

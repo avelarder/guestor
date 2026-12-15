@@ -148,7 +148,27 @@
     "errorSizeVideo": "{name} : les vidéos peuvent faire au maximum 1 Go.",
     "errorInvalidImage": "{name} : le fichier n’est pas une image valide.",
     "errorVideoUnavailable": "{name} : le téléversement de vidéos n’est pas encore disponible.",
-    "errorUploadFailed": "{name} : le téléversement a échoué. Veuillez réessayer."
+    "errorUploadFailed": "{name} : le téléversement a échoué. Veuillez réessayer.",
+    "reviewTitle": "Réviser les médias",
+    "reviewLink": "Réviser les médias ({count})",
+    "reviewEmpty": "Rien à réviser pour le moment.",
+    "reviewListLabel": "Médias en attente de révision",
+    "backToProperty": "Retour à la propriété",
+    "captionLabel": "Légende",
+    "altLabel": "Texte alternatif",
+    "tagsLabel": "Étiquettes",
+    "visibleItemsLabel": "Éléments visibles",
+    "approve": "Approuver et publier",
+    "saving": "Enregistrement…",
+    "reject": "Rejeter",
+    "rejectConfirm": "Confirmer le rejet",
+    "cancel": "Annuler",
+    "errorAlreadyReviewed": "Ce média a déjà été révisé.",
+    "errorInvalid": "Vérifiez la légende et le texte alternatif.",
+    "errorNotCoverable": "Seules les photos publiées peuvent servir de couverture.",
+    "errorMediaNotFound": "Ce média est introuvable.",
+    "coverBadge": "Couverture",
+    "setCover": "Définir comme couverture"
   },
   "sections": {
     "title": "Sections",
@@ -480,6 +500,7 @@
     "schedulesTitle": "Horaires",
     "emergencyTitle": "Urgences",
     "manualLink": "Manuel",
-    "checkoutNote": "Merci de partir avant cette heure"
+    "checkoutNote": "Merci de partir avant cette heure",
+    "galleryLabel": "Photos et vidéos"
   }
 }

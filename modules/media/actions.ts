@@ -9,15 +9,25 @@ import { getOwnSection } from "@/modules/sections/repo";
 import {
   finalizeImageSchema,
   finalizeVideoSchema,
+  approveMediaSchema,
   isImageMimeType,
   isVideoMimeType,
   MAX_IMAGE_BYTES,
   MAX_VIDEO_BYTES,
+  rejectMediaSchema,
+  setCoverSchema,
   uploadRequestSchema,
 } from "./schema";
 import {
+  approveMedia,
+  mediaExistsForProperty,
+  rejectMedia,
+  setPropertyCover,
+} from "./repo";
+import {
   createImageUploadTarget,
   createVideoUploadTarget,
+  emitMediaApproved,
   finalizeImageUpload as serviceFinalizeImage,
   finalizeVideoUpload as serviceFinalizeVideo,
   InvalidImageError,
@@ -124,6 +134,104 @@ export async function finalizeImageUpload(
   }
   refresh();
   revalidatePath(`/admin/properties/${propertyId}/sections/${sectionId}`);
+  return { status: "success" };
+}
+
+function revalidateMediaPaths(
+  property: { id: string; slug: string },
+  sectionId: string | null,
+): void {
+  refresh();
+  revalidatePath(`/admin/properties/${property.id}/media/review`);
+  if (sectionId) {
+    revalidatePath(`/admin/properties/${property.id}/sections/${sectionId}`);
+  }
+  revalidatePath(`/${property.slug}`);
+}
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function approveMediaAction(
+  input: unknown,
+): Promise<MediaActionState> {
+  await requireAdmin();
+
+  const parsed = approveMediaSchema.safeParse(input);
+  if (!parsed.success) {
+    const idsValid =
+      UUID_PATTERN.test((input as { propertyId?: string })?.propertyId ?? "") &&
+      UUID_PATTERN.test((input as { mediaId?: string })?.mediaId ?? "");
+    return {
+      status: "error",
+      formError: idsValid ? "errorInvalid" : "errorNotFound",
+    };
+  }
+  const { propertyId, mediaId, caption, alt } = parsed.data;
+
+  const property = await getOwnProperty(propertyId);
+  if (!property) return { status: "error", formError: "errorNotFound" };
+
+  const updated = await approveMedia(propertyId, mediaId, caption, alt);
+  if (!updated) {
+    const exists = await mediaExistsForProperty(propertyId, mediaId);
+    return {
+      status: "error",
+      formError: exists ? "errorAlreadyReviewed" : "errorNotFound",
+    };
+  }
+
+  await emitMediaApproved({
+    mediaId: updated.id,
+    propertyId,
+    sectionId: updated.sectionId,
+    kind: updated.kind,
+  });
+  revalidateMediaPaths(property, updated.sectionId);
+  return { status: "success" };
+}
+
+export async function rejectMediaAction(
+  input: unknown,
+): Promise<MediaActionState> {
+  await requireAdmin();
+
+  const parsed = rejectMediaSchema.safeParse(input);
+  if (!parsed.success) return { status: "error", formError: "errorNotFound" };
+  const { propertyId, mediaId } = parsed.data;
+
+  const property = await getOwnProperty(propertyId);
+  if (!property) return { status: "error", formError: "errorNotFound" };
+
+  const updated = await rejectMedia(propertyId, mediaId);
+  if (!updated) {
+    const exists = await mediaExistsForProperty(propertyId, mediaId);
+    return {
+      status: "error",
+      formError: exists ? "errorAlreadyReviewed" : "errorNotFound",
+    };
+  }
+
+  revalidateMediaPaths(property, updated.sectionId);
+  return { status: "success" };
+}
+
+export async function setCoverMediaAction(
+  input: unknown,
+): Promise<MediaActionState> {
+  await requireAdmin();
+
+  const parsed = setCoverSchema.safeParse(input);
+  if (!parsed.success) return { status: "error", formError: "errorNotFound" };
+  const { propertyId, sectionId, mediaId } = parsed.data;
+
+  const property = await getOwnProperty(propertyId);
+  if (!property) return { status: "error", formError: "errorNotFound" };
+
+  const updated = await setPropertyCover(propertyId, mediaId);
+  if (!updated) return { status: "error", formError: "errorNotCoverable" };
+
+  revalidateMediaPaths(property, sectionId);
   return { status: "success" };
 }
 

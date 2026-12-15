@@ -79,10 +79,13 @@ vi.mock("next/cache", () => ({
 
 import { inngest } from "@/lib/inngest/client";
 import {
+  approveMediaAction,
   createImageUpload,
   createVideoUpload,
   finalizeImageUpload,
   finalizeVideoUpload,
+  rejectMediaAction,
+  setCoverMediaAction,
 } from "@/modules/media/actions";
 
 const propertyId = "a0000000-0000-0000-0000-000000000010";
@@ -456,5 +459,164 @@ describe("finalizeVideoUpload", () => {
       status: "error",
       formError: "errorVideoUnavailable",
     });
+  });
+});
+
+describe("approveMediaAction", () => {
+  const mediaId = "a0000000-0000-0000-0000-0000000000aa";
+  const input = {
+    propertyId,
+    mediaId,
+    caption: "The pool",
+    alt: "Outdoor pool",
+  };
+  const mediaRow = {
+    id: mediaId,
+    property_id: propertyId,
+    section_id: sectionId,
+    kind: "image",
+    storage_path: "p/s/x.jpg",
+    mux_upload_id: null,
+    mux_asset_id: null,
+    mux_playback_id: null,
+    status: "published",
+  };
+
+  function ownedProperty(extraRow: unknown = null) {
+    mocks.db.maybeSingle
+      .mockResolvedValueOnce({ data: propertyRow, error: null })
+      .mockResolvedValue({ data: extraRow, error: null });
+  }
+
+  it("publishes the media and sends media.approved with the deterministic id", async () => {
+    ownedProperty();
+    mocks.listResult.data = [mediaRow];
+    const state = await approveMediaAction(input);
+    expect(state).toEqual({ status: "success" });
+    expect(mocks.db.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "published",
+        caption: "The pool",
+        alt: "Outdoor pool",
+        reviewed_at: expect.any(String),
+      }),
+    );
+    expect(mocks.db.eq).toHaveBeenCalledWith("status", "needs_review");
+    expect(inngest.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "media.approved",
+        id: `media.approved-${mediaId}`,
+        data: expect.objectContaining({
+          mediaId,
+          propertyId,
+          sectionId,
+          kind: "image",
+        }),
+      }),
+    );
+  });
+
+  it("returns errorAlreadyReviewed when the media is no longer needs_review", async () => {
+    ownedProperty({ id: mediaId });
+    mocks.listResult.data = [];
+    const state = await approveMediaAction(input);
+    expect(state).toEqual({
+      status: "error",
+      formError: "errorAlreadyReviewed",
+    });
+    expect(inngest.send).not.toHaveBeenCalled();
+  });
+
+  it("returns errorNotFound for another admin's or a missing media", async () => {
+    ownedProperty(null);
+    mocks.listResult.data = [];
+    const state = await approveMediaAction(input);
+    expect(state).toEqual({ status: "error", formError: "errorNotFound" });
+  });
+
+  it("returns errorNotFound for malformed ids and errorInvalid for bad text", async () => {
+    expect(await approveMediaAction({ ...input, mediaId: "no" })).toEqual({
+      status: "error",
+      formError: "errorNotFound",
+    });
+    ownedProperty();
+    expect(await approveMediaAction({ ...input, caption: " " })).toEqual({
+      status: "error",
+      formError: "errorInvalid",
+    });
+  });
+
+  it("still succeeds when the media.approved send fails", async () => {
+    ownedProperty();
+    mocks.listResult.data = [mediaRow];
+    vi.spyOn(inngest, "send").mockRejectedValue(new Error("inngest down"));
+    const state = await approveMediaAction(input);
+    expect(state).toEqual({ status: "success" });
+  });
+});
+
+describe("rejectMediaAction", () => {
+  const mediaId = "a0000000-0000-0000-0000-0000000000ab";
+  const input = { propertyId, mediaId };
+
+  it("rejects a needs_review media without sending an event", async () => {
+    mocks.db.maybeSingle.mockResolvedValue({ data: propertyRow, error: null });
+    mocks.listResult.data = [
+      {
+        id: mediaId,
+        property_id: propertyId,
+        section_id: sectionId,
+        kind: "video",
+        storage_path: null,
+        mux_upload_id: "mux-1",
+        mux_asset_id: "asset-1",
+        mux_playback_id: "play-1",
+        status: "rejected",
+      },
+    ];
+    const state = await rejectMediaAction(input);
+    expect(state).toEqual({ status: "success" });
+    expect(mocks.db.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "rejected",
+        reviewed_at: expect.any(String),
+      }),
+    );
+    expect(inngest.send).not.toHaveBeenCalled();
+  });
+
+  it("returns errorAlreadyReviewed when already reviewed", async () => {
+    mocks.db.maybeSingle
+      .mockResolvedValueOnce({ data: propertyRow, error: null })
+      .mockResolvedValue({ data: { id: mediaId }, error: null });
+    mocks.listResult.data = [];
+    const state = await rejectMediaAction(input);
+    expect(state).toEqual({
+      status: "error",
+      formError: "errorAlreadyReviewed",
+    });
+  });
+});
+
+describe("setCoverMediaAction", () => {
+  const mediaId = "a0000000-0000-0000-0000-0000000000ac";
+  const input = { propertyId, sectionId, mediaId };
+
+  it("sets the cover for a published image", async () => {
+    mocks.db.maybeSingle
+      .mockResolvedValueOnce({ data: propertyRow, error: null })
+      .mockResolvedValue({ data: { id: mediaId }, error: null });
+    mocks.listResult.data = [{ id: propertyId }];
+    const state = await setCoverMediaAction(input);
+    expect(state).toEqual({ status: "success" });
+    expect(mocks.db.update).toHaveBeenCalledWith({ cover_media_id: mediaId });
+  });
+
+  it("rejects videos and non-published media", async () => {
+    mocks.db.maybeSingle
+      .mockResolvedValueOnce({ data: propertyRow, error: null })
+      .mockResolvedValue({ data: null, error: null });
+    const state = await setCoverMediaAction(input);
+    expect(state).toEqual({ status: "error", formError: "errorNotCoverable" });
   });
 });
