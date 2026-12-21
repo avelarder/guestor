@@ -210,6 +210,10 @@ const sectionKeyField = z
 const shared = {
   title: titleField,
   visibility: visibilityField,
+  checkin_essential: z
+    .boolean()
+    .optional()
+    .transform((value) => value ?? false),
   section_id: sectionIdField.optional().transform((v) => v ?? null),
   section_key: sectionKeyField,
 };

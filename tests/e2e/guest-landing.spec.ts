@@ -285,6 +285,12 @@ async function unlock(
   await expect(submit).toBeEnabled();
   await page.getByLabel(/stay code|código/i).fill(code);
   await submit.click();
+  // The stay code now leads into the welcome wizard (#17); tests that need
+  // the landing page skip past it here.
+  await expect(page).toHaveURL(new RegExp(`/${slug}/welcome/`), {
+    timeout: 30_000,
+  });
+  await page.goto(`/${slug}`);
   await expect(
     page.getByText(/check-out|salida|départ/i).first(),
   ).toBeVisible();

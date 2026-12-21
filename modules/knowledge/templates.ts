@@ -18,6 +18,7 @@ export type TemplateItem = {
   data: Record<string, unknown>;
   schedule: Record<string, unknown> | null;
   visibility: "public" | "stay_only";
+  checkin_essential?: boolean;
 };
 
 export type TemplatePack = {
@@ -73,6 +74,7 @@ function baseItems(t: Translate, heating: TemplateItem): TemplateItem[] {
       data: { steps: steps(t, "items.checkout") },
       schedule: null,
       visibility: "public",
+      checkin_essential: true,
     },
     {
       section_key: null,
@@ -124,6 +126,7 @@ export function buildTemplate(
           data: { name: t("items.heatingHouse.name") },
           schedule: null,
           visibility: "public",
+          checkin_essential: true,
         }),
         {
           section_key: "garden",
@@ -150,6 +153,7 @@ export function buildTemplate(
       data: { name: t("items.heatingApartment.name") },
       schedule: null,
       visibility: "public",
+      checkin_essential: true,
     }),
   };
 }

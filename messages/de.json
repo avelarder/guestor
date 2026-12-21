@@ -351,7 +351,8 @@
     "errorTemplateNotEmpty": "Die Vorlage kann nur auf eine leere Wissensbasis angewendet werden.",
     "errorSectionLimit": "Eine Unterkunft kann höchstens 50 Bereiche haben.",
     "errorTemplateInvalid": "Wähle eine der Vorlagen.",
-    "errorTemplateFailed": "Die Vorlage konnte nicht angewendet werden. Bitte erneut versuchen."
+    "errorTemplateFailed": "Die Vorlage konnte nicht angewendet werden. Bitte erneut versuchen.",
+    "checkinEssential": "Bei Check-in-Essentials anzeigen"
   },
   "knowledgeTemplates": {
     "packs": {
@@ -502,5 +503,27 @@
     "manualLink": "Anleitung",
     "checkoutNote": "Bitte bis zu dieser Zeit auschecken",
     "galleryLabel": "Fotos und Videos"
+  },
+  "onboarding": {
+    "title": "Willkommensguide",
+    "stepProgress": "Schritt {current} von {total}",
+    "back": "Zurück",
+    "skip": "Überspringen",
+    "next": "Weiter",
+    "finish": "Fertig",
+    "continueTitle": "Willkommensguide fortsetzen",
+    "continueBody": "Machen Sie dort weiter, wo Sie aufgehört haben.",
+    "wifiTitle": "Online gehen",
+    "ssidLabel": "Netzwerk",
+    "passwordLabel": "Passwort",
+    "qrAlt": "WLAN-QR-Code für {ssid}",
+    "qrHint": "Scannen Sie ihn mit der Kamera eines anderen Geräts, um beizutreten.",
+    "noPassword": "Dieses Netzwerk hat kein Passwort.",
+    "browserNote": "Ihr Browser kann WLAN nicht automatisch beitreten - scannen Sie den QR-Code oder geben Sie das Passwort in den Einstellungen ein.",
+    "printedQrNote": "In der Unterkunft finden Sie auch einen gedruckten WLAN-QR-Code.",
+    "rulesTitle": "Hausregeln",
+    "rulesAcknowledge": "Ich habe die Hausregeln gelesen",
+    "essentialsTitle": "Check-in-Essentials",
+    "checkoutLabel": "Check-out"
   }
 }

@@ -351,7 +351,8 @@
     "errorTemplateNotEmpty": "Template can only be applied to an empty knowledge base.",
     "errorSectionLimit": "A property can have at most 50 sections.",
     "errorTemplateInvalid": "Choose one of the templates.",
-    "errorTemplateFailed": "We could not apply the template. Please try again."
+    "errorTemplateFailed": "We could not apply the template. Please try again.",
+    "checkinEssential": "Show in check-in essentials"
   },
   "knowledgeTemplates": {
     "packs": {
@@ -502,5 +503,27 @@
     "manualLink": "Manual",
     "checkoutNote": "Please leave by this time",
     "galleryLabel": "Photos and videos"
+  },
+  "onboarding": {
+    "title": "Welcome guide",
+    "stepProgress": "Step {current} of {total}",
+    "back": "Back",
+    "skip": "Skip",
+    "next": "Next",
+    "finish": "Finish",
+    "continueTitle": "Continue welcome guide",
+    "continueBody": "Pick up where you left off.",
+    "wifiTitle": "Get online",
+    "ssidLabel": "Network",
+    "passwordLabel": "Password",
+    "qrAlt": "Wi-Fi QR code for {ssid}",
+    "qrHint": "Scan it with another device camera to join.",
+    "noPassword": "This network has no password.",
+    "browserNote": "Your browser cannot join Wi-Fi automatically - scan the QR code or enter the password in your settings.",
+    "printedQrNote": "You will also find a printed Wi-Fi QR code in the property.",
+    "rulesTitle": "House rules",
+    "rulesAcknowledge": "I have read the house rules",
+    "essentialsTitle": "Check-in essentials",
+    "checkoutLabel": "Check-out"
   }
 }

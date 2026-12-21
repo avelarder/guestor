@@ -7,7 +7,7 @@ import { Suspense } from "react";
 
 import { requireGuestSession } from "@/lib/auth";
 import { GuestShell } from "@/modules/guest/ui/guest-shell";
-import { WifiPassword } from "@/modules/guest/ui/wifi-password";
+import { WifiDetails } from "@/modules/onboarding/ui/wifi-details";
 import {
   getGuestProperty,
   getGuestWifiPassword,
@@ -51,33 +51,7 @@ async function WifiContent({ params }: { params: Params }) {
         <Wifi className="text-primary size-6" aria-hidden />
         <h1 className="text-2xl font-semibold">{t("wifiTitle")}</h1>
       </header>
-      <div className="bg-card ring-border flex flex-col gap-4 rounded-2xl p-4 ring-1">
-        <div>
-          <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-            {t("ssidLabel")}
-          </p>
-          <p className="font-mono text-base">{property.wifiSsid}</p>
-        </div>
-        <div>
-          <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-            {t("passwordLabel")}
-          </p>
-          {password ? (
-            <WifiPassword
-              password={password}
-              labels={{
-                show: t("show"),
-                hide: t("hide"),
-                copy: t("copy"),
-                copied: t("copied"),
-                copyFailed: t("copyFailed"),
-              }}
-            />
-          ) : (
-            <p className="text-muted-foreground text-sm">{t("noPassword")}</p>
-          )}
-        </div>
-      </div>
+      <WifiDetails ssid={property.wifiSsid} password={password} />
     </GuestShell>
   );
 }

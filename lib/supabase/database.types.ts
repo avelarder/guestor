@@ -378,6 +378,7 @@ export type Database = {
       knowledge_items: {
         Row: {
           body_md: string;
+          checkin_essential: boolean;
           created_at: string;
           data: NonNullable<Json>;
           deleted_at: string | null;
@@ -393,6 +394,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           body_md?: string;
+          checkin_essential?: boolean;
           created_at?: string;
           data?: NonNullable<Json>;
           deleted_at?: string | null;
@@ -407,6 +409,7 @@ export type Database = {
         };
         Update: {
           body_md?: string;
+          checkin_essential?: boolean;
           created_at?: string;
           data?: NonNullable<Json>;
           deleted_at?: string | null;

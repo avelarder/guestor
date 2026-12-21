@@ -70,6 +70,7 @@ function parseInput(formData: FormData, typeOverride?: string) {
     body_md: formData.get("body_md") ?? "",
     visibility: formData.get("visibility") ?? "",
     section_id: formData.get("section_id") ?? "",
+    checkin_essential: formData.get("checkin_essential") != null,
     data: collectData(formData),
     schedule: collectSchedule(formData),
   });
@@ -119,6 +120,7 @@ export async function createKnowledgeItem(
       data: parsed.data.data,
       schedule: parsed.data.schedule,
       visibility: parsed.data.visibility,
+      checkin_essential: parsed.data.checkin_essential,
     });
   } catch (error) {
     if (error instanceof KnowledgeLimitError) {
@@ -175,6 +177,7 @@ export async function updateKnowledgeItem(
       data: parsed.data.data,
       schedule: parsed.data.schedule,
       visibility: parsed.data.visibility,
+      checkin_essential: parsed.data.checkin_essential,
     });
   } catch (error) {
     if (error instanceof KnowledgeItemNotFoundError) {

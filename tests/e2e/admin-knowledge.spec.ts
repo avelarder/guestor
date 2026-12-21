@@ -102,6 +102,31 @@ test.describe("knowledge items", () => {
     ).toBeVisible();
   });
 
+  test("the check-in essentials checkbox saves and reloads", async ({
+    page,
+  }, testInfo) => {
+    const email = uniqueEmail(testInfo);
+    await signInWithMagicLink(page, email);
+
+    const knowledgeUrl = await createPropertyWithTemplate(page);
+    await page.goto(`${knowledgeUrl}/new?type=rule`);
+
+    await page.getByLabel(/^title/i).fill("Quiet hours");
+    const checkbox = page.getByLabel(/check-in essentials/i);
+    await expect(checkbox).not.toBeChecked();
+    await checkbox.check();
+    await page.getByRole("button", { name: /create item/i }).click();
+    await expect(page).toHaveURL(knowledgeUrl);
+
+    // Reload the edit form: the flag round-trips from the database.
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: "Quiet hours" })
+      .getByRole("link", { name: /edit/i })
+      .click();
+    await expect(page.getByLabel(/check-in essentials/i)).toBeChecked();
+  });
+
   test("admin B gets 404 on admin A's knowledge URL", async ({
     page,
   }, testInfo) => {
