@@ -1,5 +1,9 @@
 import { getTranslations } from "next-intl/server";
 
+import * as Sentry from "@sentry/nextjs";
+
+import { inngest, knowledgeSavedEvent } from "@/lib/inngest/client";
+import { logger } from "@/lib/telemetry";
 import { getOwnProperty } from "@/modules/properties/repo";
 import { getOwnSection } from "@/modules/sections/repo";
 
@@ -7,6 +11,7 @@ import {
   applyKnowledgeTemplateRpc,
   countOwnKnowledgeItems,
   insertKnowledgeItem,
+  listOwnKnowledgeItems,
   softDeleteKnowledgeItem,
   updateKnowledgeItem,
   type KnowledgeItemWrite,
@@ -68,6 +73,44 @@ function errorCode(error: unknown): string | undefined {
   return undefined;
 }
 
+// Best effort, like emitMediaUploaded: index.reconcile re-queues drifted
+// sources, so a failed send must never fail the admin action.
+export async function emitKnowledgeSaved(
+  itemId: string,
+  propertyId: string,
+): Promise<void> {
+  try {
+    await inngest.send(knowledgeSavedEvent.create({ itemId, propertyId }));
+  } catch (error) {
+    logger.warn("knowledge.saved send failed", { itemId, error });
+    Sentry.captureMessage("knowledge.saved send failed", {
+      level: "warning",
+      extra: { itemId, propertyId },
+    });
+  }
+}
+
+// One batched send for all of the property's items (template apply).
+export async function emitKnowledgeSavedForProperty(
+  propertyId: string,
+): Promise<void> {
+  try {
+    const items = await listOwnKnowledgeItems(propertyId);
+    if (items.length === 0) return;
+    await inngest.send(
+      items.map((item) =>
+        knowledgeSavedEvent.create({ itemId: item.id, propertyId }),
+      ),
+    );
+  } catch (error) {
+    logger.warn("knowledge.saved batch send failed", { propertyId, error });
+    Sentry.captureMessage("knowledge.saved batch send failed", {
+      level: "warning",
+      extra: { propertyId },
+    });
+  }
+}
+
 async function assertValidSection(
   propertyId: string,
   sectionId: string | null,
@@ -88,7 +131,9 @@ export async function createKnowledgeItem(
     throw new KnowledgeLimitError();
   }
   await assertValidSection(propertyId, input.section_id);
-  return insertKnowledgeItem(propertyId, input);
+  const created = await insertKnowledgeItem(propertyId, input);
+  await emitKnowledgeSaved(created.id, propertyId);
+  return created;
 }
 
 export async function editKnowledgeItem(
@@ -99,15 +144,20 @@ export async function editKnowledgeItem(
   await assertValidSection(propertyId, input.section_id);
   const updated = await updateKnowledgeItem(itemId, input);
   if (!updated) throw new KnowledgeItemNotFoundError();
+  await emitKnowledgeSaved(itemId, propertyId);
 }
 
-export async function deleteKnowledgeItem(itemId: string): Promise<void> {
+export async function deleteKnowledgeItem(
+  itemId: string,
+  propertyId: string,
+): Promise<void> {
   try {
     await softDeleteKnowledgeItem(itemId);
   } catch (error) {
     if (errorCode(error) === "42501") throw new KnowledgeItemNotFoundError();
     throw error;
   }
+  await emitKnowledgeSaved(itemId, propertyId);
 }
 
 export async function applyTemplate(
@@ -143,6 +193,7 @@ export async function applyTemplate(
     if (code === "42501") throw new KnowledgeItemNotFoundError();
     throw error;
   }
+  await emitKnowledgeSavedForProperty(propertyId);
 }
 
 // ---------------------------------------------------------------------------

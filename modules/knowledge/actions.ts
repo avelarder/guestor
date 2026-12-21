@@ -220,7 +220,7 @@ export async function deleteKnowledgeItem(
   }
 
   try {
-    await serviceDeleteKnowledgeItem(itemId);
+    await serviceDeleteKnowledgeItem(itemId, propertyId);
   } catch (error) {
     if (error instanceof KnowledgeItemNotFoundError) {
       return { status: "error", formError: "errorNotFound" };

@@ -166,6 +166,7 @@ insert into public.knowledge_chunks (
   source_id,
   chunk_index,
   content,
+  content_hash,
   visibility
 )
 values (
@@ -175,6 +176,7 @@ values (
   'c0000000-0000-0000-0000-000000000012',
   0,
   'hello world',
+  'hash-hello',
   'public'
 );
 
