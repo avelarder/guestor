@@ -120,6 +120,19 @@
     "knowledge": "Knowledge",
     "stays": "Stays"
   },
+  "qrKit": {
+    "title": "Printable QR kit",
+    "description": "Print a card for the property: guests scan it to open the guide and join the Wi-Fi.",
+    "downloadA4": "Download A4 PDF",
+    "downloadA6": "Download A6 card PDF",
+    "appHeading": "Guest guide",
+    "appScan": "Scan with your phone camera to open the guest guide.",
+    "appCode": "Or open this address in your browser.",
+    "wifiHeading": "Wi-Fi",
+    "wifiScan": "Scan with your phone camera to join the Wi-Fi.",
+    "wifiNetwork": "Network: {ssid}",
+    "wifiOpen": "No password needed."
+  },
   "media": {
     "title": "Media",
     "dropzone": "Drag photos or videos here",

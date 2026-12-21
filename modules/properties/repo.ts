@@ -142,6 +142,18 @@ export async function setWifiPassword(
   if (error) throw error;
 }
 
+// Admin QR kit (issue #18): decrypts the Vault Wi-Fi secret through
+// get_own_property_wifi_password, which only returns it to the owner.
+export async function getOwnWifiPassword(id: string): Promise<string | null> {
+  if (!UUID_PATTERN.test(id)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_own_property_wifi_password", {
+    p_property_id: id,
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function softDeleteProperty(id: string): Promise<void> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("soft_delete_property", {

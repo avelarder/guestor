@@ -120,6 +120,19 @@
     "knowledge": "Conoscenza",
     "stays": "Soggiorni"
   },
+  "qrKit": {
+    "title": "Kit QR da stampare",
+    "description": "Stampa una scheda per la proprietà: gli ospiti la inquadrano per aprire la guida e connettersi al Wi-Fi.",
+    "downloadA4": "Scarica il PDF A4",
+    "downloadA6": "Scarica la scheda A6 in PDF",
+    "appHeading": "Guida per gli ospiti",
+    "appScan": "Inquadra con la fotocamera del telefono per aprire la guida.",
+    "appCode": "Oppure apri questo indirizzo nel browser.",
+    "wifiHeading": "Wi-Fi",
+    "wifiScan": "Inquadra con la fotocamera del telefono per connetterti al Wi-Fi.",
+    "wifiNetwork": "Rete: {ssid}",
+    "wifiOpen": "Nessuna password richiesta."
+  },
   "media": {
     "title": "Media",
     "dropzone": "Trascina qui foto o video",

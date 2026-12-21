@@ -120,6 +120,19 @@
     "knowledge": "Wissen",
     "stays": "Aufenthalte"
   },
+  "qrKit": {
+    "title": "QR-Kit zum Ausdrucken",
+    "description": "Drucken Sie eine Karte für die Unterkunft: Gäste scannen sie, um den Guide zu öffnen und dem WLAN beizutreten.",
+    "downloadA4": "A4-PDF herunterladen",
+    "downloadA6": "A6-Karte als PDF herunterladen",
+    "appHeading": "Gäste-Guide",
+    "appScan": "Mit der Handykamera scannen, um den Gäste-Guide zu öffnen.",
+    "appCode": "Oder öffnen Sie diese Adresse in Ihrem Browser.",
+    "wifiHeading": "WLAN",
+    "wifiScan": "Mit der Handykamera scannen, um dem WLAN beizutreten.",
+    "wifiNetwork": "Netzwerk: {ssid}",
+    "wifiOpen": "Kein Passwort erforderlich."
+  },
   "media": {
     "title": "Medien",
     "dropzone": "Fotos oder Videos hierher ziehen",

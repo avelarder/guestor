@@ -951,6 +951,10 @@ export type Database = {
         Args: { p_property_id: string };
         Returns: string;
       };
+      get_own_property_wifi_password: {
+        Args: { p_property_id: string };
+        Returns: string;
+      };
       regenerate_stay_code: {
         Args: { p_code_hash: string; p_stay_id: string };
         Returns: undefined;
