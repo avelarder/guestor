@@ -102,12 +102,18 @@ async function seedStay(testInfo: {
   };
 }
 
-// After unlock the landing page (#13) replaces the teaser: the property
-// name stays, the stay-code form is gone and the quick tiles appear.
+// After unlock the guest lands on the welcome wizard (#17); skipping past
+// it, the landing page (#13) replaces the teaser: the property name stays,
+// the stay-code form is gone and the quick tiles appear.
 async function expectUnlocked(
   page: import("@playwright/test").Page,
   name: string,
+  slug: string,
 ) {
+  await expect(page).toHaveURL(new RegExp(`/${slug}/welcome/`), {
+    timeout: 30_000,
+  });
+  await page.goto(`/${slug}`);
   await expect(page.getByRole("heading", { name })).toBeVisible();
   await expect(
     page.getByLabel(/stay code|código|código de estancia/i),
@@ -164,7 +170,7 @@ test.describe("guest teaser and stay session", () => {
     await expect(page.locator("p[role=alert]")).toBeVisible();
 
     await fillAndSubmitCode(page, seeded.code);
-    await expectUnlocked(page, seeded.name);
+    await expectUnlocked(page, seeded.name, seeded.slug);
 
     const cookies = await context.cookies();
     const session = cookies.find((c) => c.name === "guest_session");
@@ -186,7 +192,7 @@ test.describe("guest teaser and stay session", () => {
     ]);
     await page.goto(`/${seeded.slug}`);
     await fillAndSubmitCode(page, seeded.code);
-    await expectUnlocked(page, seeded.name);
+    await expectUnlocked(page, seeded.name, seeded.slug);
 
     const cookies = await context.cookies();
     const session = cookies.find((c) => c.name === "guest_session");
@@ -220,7 +226,7 @@ test.describe("guest teaser and stay session", () => {
     const seeded = await seedStay(testInfo);
     await page.goto(`/${seeded.slug}`);
     await fillAndSubmitCode(page, seeded.code);
-    await expectUnlocked(page, seeded.name);
+    await expectUnlocked(page, seeded.name, seeded.slug);
 
     // Mirror revoke_stay: cancel the stay and revoke open sessions.
     const { error } = await supabase
@@ -248,7 +254,7 @@ test.describe("guest teaser and stay session", () => {
     const seeded = await seedStay(testInfo);
     await page.goto(`/${seeded.slug}`);
     await fillAndSubmitCode(page, seeded.code);
-    await expectUnlocked(page, seeded.name);
+    await expectUnlocked(page, seeded.name, seeded.slug);
 
     // Mirror regenerate_stay_code: new hash + revoke open sessions.
     const newCode = String((Number(seeded.code) + 1) % 1_000_000).padStart(

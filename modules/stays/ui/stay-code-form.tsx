@@ -73,7 +73,7 @@ export function StayCodeForm({
         body: JSON.stringify({ slug, code: normalized }),
       });
       if (response.ok) {
-        router.refresh();
+        router.push(`/${slug}/welcome`);
         return;
       }
       const data = (await response.json().catch(() => null)) as {

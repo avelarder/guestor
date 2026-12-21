@@ -429,6 +429,20 @@ export function KnowledgeForm({
         )}
       </fieldset>
 
+      <label
+        htmlFor="checkin_essential"
+        className="border-border has-checked:border-primary has-checked:bg-accent flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm"
+      >
+        <input
+          id="checkin_essential"
+          name="checkin_essential"
+          type="checkbox"
+          defaultChecked={item?.checkinEssential ?? false}
+          className="size-4"
+        />
+        {t("checkinEssential")}
+      </label>
+
       <TypeFields
         type={item?.type ?? type}
         item={item}

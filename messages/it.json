@@ -351,7 +351,8 @@
     "errorTemplateNotEmpty": "Il modello può essere applicato solo a una base di conoscenza vuota.",
     "errorSectionLimit": "Una proprietà può avere al massimo 50 sezioni.",
     "errorTemplateInvalid": "Scegli uno dei modelli.",
-    "errorTemplateFailed": "Impossibile applicare il modello. Riprova."
+    "errorTemplateFailed": "Impossibile applicare il modello. Riprova.",
+    "checkinEssential": "Mostra negli essenziali del check-in"
   },
   "knowledgeTemplates": {
     "packs": {
@@ -502,5 +503,27 @@
     "manualLink": "Manuale",
     "checkoutNote": "Lascia l'alloggio entro quest'ora",
     "galleryLabel": "Foto e video"
+  },
+  "onboarding": {
+    "title": "Guida di benvenuto",
+    "stepProgress": "Passo {current} di {total}",
+    "back": "Indietro",
+    "skip": "Salta",
+    "next": "Avanti",
+    "finish": "Fine",
+    "continueTitle": "Continua la guida di benvenuto",
+    "continueBody": "Riprendi da dove avevi lasciato.",
+    "wifiTitle": "Connettiti",
+    "ssidLabel": "Rete",
+    "passwordLabel": "Password",
+    "qrAlt": "Codice QR Wi-Fi per {ssid}",
+    "qrHint": "Inquadralo con la fotocamera di un altro dispositivo per connetterti.",
+    "noPassword": "Questa rete non ha password.",
+    "browserNote": "Il browser non può connettersi al Wi-Fi automaticamente - scansiona il codice QR o inserisci la password nelle impostazioni.",
+    "printedQrNote": "Nella struttura trovi anche un codice QR Wi-Fi stampato.",
+    "rulesTitle": "Regole della casa",
+    "rulesAcknowledge": "Ho letto le regole della casa",
+    "essentialsTitle": "Essenziali del check-in",
+    "checkoutLabel": "Check-out"
   }
 }

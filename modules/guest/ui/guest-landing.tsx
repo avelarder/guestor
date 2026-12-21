@@ -4,6 +4,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import type { GuestSession } from "@/lib/auth";
 import { nextOccurrence } from "@/modules/knowledge/service";
+import { getWizardState } from "@/modules/onboarding/repo";
+import { WelcomeCard } from "@/modules/onboarding/ui/welcome-card";
 import type { KnowledgeItem } from "@/modules/knowledge/types";
 import type { GuestProperty } from "@/modules/properties/repo";
 import type { Section } from "@/modules/sections/schema";
@@ -35,6 +37,7 @@ export async function GuestLanding({
   const t = await getTranslations("guestLanding");
   const locale = await getLocale();
   const timeZone = property.timezone;
+  const wizardState = await getWizardState(session.sessionId);
 
   const dateFmt = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
@@ -65,6 +68,8 @@ export async function GuestLanding({
       <header className="mb-6">
         <h1 className="text-2xl font-semibold">{property.name}</h1>
       </header>
+
+      {wizardState.completedAt ? null : <WelcomeCard slug={slug} />}
 
       <QuickTiles
         slug={slug}

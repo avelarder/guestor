@@ -33,6 +33,7 @@ export type KnowledgeItem = {
   data: Record<string, unknown>;
   schedule: KnowledgeSchedule | null;
   visibility: KnowledgeVisibility;
+  checkinEssential: boolean;
   createdAt: string;
   updatedAt: string;
 };

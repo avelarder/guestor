@@ -212,5 +212,11 @@ test.describe("guest JS budget", () => {
     const sectionBytes = await gzipJsBytes(page);
     console.log(`section page: ${sectionBytes} bytes gzip JS`);
     expect(sectionBytes).toBeLessThan(BUDGET_BYTES);
+
+    // Wizard route (issue #17): server-rendered QR, no extra client JS.
+    await page.goto(`/${slug}/welcome/wifi`);
+    const welcomeBytes = await gzipJsBytes(page);
+    console.log(`welcome/wifi page: ${welcomeBytes} bytes gzip JS`);
+    expect(welcomeBytes).toBeLessThan(BUDGET_BYTES);
   });
 });

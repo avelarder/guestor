@@ -11,7 +11,7 @@ import type {
 } from "./types";
 
 const ITEM_COLUMNS =
-  "id, property_id, section_id, type, title, body_md, data, schedule, visibility, created_at, updated_at";
+  "id, property_id, section_id, type, title, body_md, data, schedule, visibility, checkin_essential, created_at, updated_at";
 
 type KnowledgeItemRow = {
   id: string;
@@ -23,6 +23,7 @@ type KnowledgeItemRow = {
   data: Record<string, unknown>;
   schedule: KnowledgeSchedule | null;
   visibility: KnowledgeVisibility;
+  checkin_essential: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -38,6 +39,7 @@ function toKnowledgeItem(row: KnowledgeItemRow): KnowledgeItem {
     data: row.data ?? {},
     schedule: row.schedule,
     visibility: row.visibility,
+    checkinEssential: row.checkin_essential,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -101,6 +103,7 @@ export type KnowledgeItemWrite = {
   data: Record<string, unknown>;
   schedule: KnowledgeSchedule | null;
   visibility: KnowledgeVisibility;
+  checkin_essential: boolean;
 };
 
 export async function insertKnowledgeItem(
@@ -119,6 +122,7 @@ export async function insertKnowledgeItem(
       data: input.data as unknown as NonNullable<Json>,
       schedule: input.schedule as unknown as Json | undefined,
       visibility: input.visibility,
+      checkin_essential: input.checkin_essential,
     })
     .select("id")
     .single();
@@ -140,6 +144,7 @@ export async function updateKnowledgeItem(
       data: input.data as unknown as NonNullable<Json>,
       schedule: input.schedule as unknown as Json | undefined,
       visibility: input.visibility,
+      checkin_essential: input.checkin_essential,
     })
     .eq("id", itemId)
     .is("deleted_at", null)
