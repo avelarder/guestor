@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => {
     db,
     listResult,
     rpc: vi.fn(),
+    captureMessage: vi.fn(),
     requireAdmin: vi.fn(async () => ({
       userId: "u1",
       admin: { id: "u1", name: "A", phone: null },
@@ -50,6 +51,11 @@ vi.mock("@/lib/supabase/server", () => ({
 
 vi.mock("@/lib/supabase/service-role", () => ({
   createServiceRoleClient: vi.fn(() => ({ from: vi.fn(() => mocks.db) })),
+}));
+
+vi.mock("@sentry/nextjs", () => ({
+  captureException: vi.fn(),
+  captureMessage: mocks.captureMessage,
 }));
 
 vi.mock("next/cache", () => ({
@@ -80,6 +86,7 @@ vi.mock("next-intl/server", () => ({
   },
 }));
 
+import { inngest } from "@/lib/inngest/client";
 import {
   applyKnowledgeTemplate,
   createKnowledgeItem,
@@ -139,6 +146,7 @@ const validForm = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.spyOn(inngest, "send").mockResolvedValue({ ids: ["x"] } as never);
   mocks.requireAdmin.mockResolvedValue({
     userId: "u1",
     admin: { id: "u1", name: "A", phone: null },
@@ -221,6 +229,33 @@ describe("createKnowledgeItem", () => {
         visibility: "public",
       }),
     );
+    expect(inngest.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "knowledge.saved",
+        data: { itemId, propertyId },
+      }),
+    );
+  });
+
+  it("still succeeds when the knowledge.saved send fails", async () => {
+    mocks.db.maybeSingle.mockResolvedValue({
+      data: propertyRow,
+      error: null,
+    });
+    mocks.db.single.mockResolvedValue({
+      data: { id: itemId },
+      error: null,
+    });
+    vi.spyOn(inngest, "send").mockRejectedValue(new Error("inngest down"));
+    const state = await createKnowledgeItem(
+      { status: "idle" },
+      form(validForm),
+    );
+    expect(state.status).toBe("success");
+    expect(mocks.captureMessage).toHaveBeenCalledWith(
+      "knowledge.saved send failed",
+      expect.objectContaining({ level: "warning" }),
+    );
   });
 
   it("returns field errors for invalid typed data", async () => {
@@ -274,6 +309,12 @@ describe("updateKnowledgeItem", () => {
     expect(mocks.db.update).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Updated rules", schedule: null }),
     );
+    expect(inngest.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "knowledge.saved",
+        data: { itemId, propertyId },
+      }),
+    );
   });
 });
 
@@ -297,6 +338,12 @@ describe("deleteKnowledgeItem", () => {
     expect(mocks.rpc).toHaveBeenCalledWith("soft_delete_knowledge_item", {
       p_item_id: itemId,
     });
+    expect(inngest.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "knowledge.saved",
+        data: { itemId, propertyId },
+      }),
+    );
     expect(state).toEqual({
       status: "idle",
       redirectTo: `/admin/properties/${propertyId}/knowledge`,
@@ -378,6 +425,35 @@ describe("applyKnowledgeTemplate", () => {
         ]),
       }),
     );
+  });
+
+  it("sends one batched knowledge.saved event per created item", async () => {
+    mocks.db.maybeSingle.mockResolvedValue({
+      data: propertyRow,
+      error: null,
+    });
+    mocks.listResult.data = [
+      { id: itemId },
+      { id: "a0000000-0000-0000-0000-000000000021" },
+    ];
+    const state = await applyKnowledgeTemplate(
+      { status: "idle" },
+      templateForm(),
+    );
+    expect(state.status).toBe("success");
+    expect(inngest.send).toHaveBeenCalledWith([
+      expect.objectContaining({
+        name: "knowledge.saved",
+        data: { itemId, propertyId },
+      }),
+      expect.objectContaining({
+        name: "knowledge.saved",
+        data: {
+          itemId: "a0000000-0000-0000-0000-000000000021",
+          propertyId,
+        },
+      }),
+    ]);
   });
 });
 

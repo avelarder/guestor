@@ -24,6 +24,15 @@ export const mediaApprovedEvent = eventType("media.approved", {
   schema: mediaUploadedSchema,
 });
 
+// No deterministic id: edits must not be deduplicated. The index job's
+// per-item debounce coalesces rapid saves instead.
+export const knowledgeSavedEvent = eventType("knowledge.saved", {
+  schema: z.object({
+    itemId: z.uuid(),
+    propertyId: z.uuid(),
+  }),
+});
+
 export const muxVideoAssetReadyEvent = eventType("mux.video.asset.ready", {
   schema: muxAssetSchema,
 });

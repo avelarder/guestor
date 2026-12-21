@@ -325,6 +325,7 @@ export type Database = {
         Row: {
           chunk_index: number;
           content: string;
+          content_hash: string;
           created_at: string;
           deleted_at: string | null;
           embedding: string | null;
@@ -340,6 +341,7 @@ export type Database = {
         Insert: {
           chunk_index: number;
           content: string;
+          content_hash: string;
           created_at?: string;
           deleted_at?: string | null;
           embedding?: string | null;
@@ -354,6 +356,7 @@ export type Database = {
         Update: {
           chunk_index?: number;
           content?: string;
+          content_hash?: string;
           created_at?: string;
           deleted_at?: string | null;
           embedding?: string | null;
@@ -947,6 +950,13 @@ export type Database = {
         };
         Returns: string;
       };
+      delete_knowledge_chunks: {
+        Args: {
+          p_source_id: string;
+          p_source_type: Database["public"]["Enums"]["chunk_source_type"];
+        };
+        Returns: undefined;
+      };
       get_guest_wifi_password: {
         Args: { p_property_id: string };
         Returns: string;
@@ -955,6 +965,16 @@ export type Database = {
         Args: { p_property_id: string };
         Returns: string;
       };
+      list_index_drift: {
+        Args: { p_include_missing_embeddings: boolean; p_limit: number };
+        Returns: {
+          kind: Database["public"]["Enums"]["media_kind"];
+          property_id: string;
+          section_id: string;
+          source_id: string;
+          source_type: Database["public"]["Enums"]["chunk_source_type"];
+        }[];
+      };
       regenerate_stay_code: {
         Args: { p_code_hash: string; p_stay_id: string };
         Returns: undefined;
@@ -962,6 +982,14 @@ export type Database = {
       reorder_sections: {
         Args: { p_property_id: string; p_section_ids: string[] };
         Returns: undefined;
+      };
+      replace_knowledge_chunks: {
+        Args: {
+          p_chunks: Json;
+          p_source_id: string;
+          p_source_type: Database["public"]["Enums"]["chunk_source_type"];
+        };
+        Returns: number;
       };
       revoke_stay: { Args: { p_stay_id: string }; Returns: undefined };
       set_property_wifi_password: {
