@@ -359,13 +359,14 @@ test.describe("guest landing and section pages", () => {
       }),
     ).toBeVisible();
 
-    // Disabled placeholders labelled "coming soon".
+    // Disabled placeholders labelled "coming soon" (host chat + feedback;
+    // the ask bar is a live link since issue #20).
     const placeholders = page.getByText(
       /coming soon|próximamente|bientôt disponible|demnächst|em breve|prossimamente/i,
     );
-    expect(await placeholders.count()).toBeGreaterThanOrEqual(3);
+    expect(await placeholders.count()).toBeGreaterThanOrEqual(2);
     const disabled = page.locator("button:disabled");
-    expect(await disabled.count()).toBeGreaterThanOrEqual(3);
+    expect(await disabled.count()).toBeGreaterThanOrEqual(2);
 
     // None of property B's content leaks.
     await expect(page.getByText(seeded.otherTitle)).toBeHidden();

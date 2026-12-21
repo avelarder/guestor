@@ -975,6 +975,24 @@ export type Database = {
           source_type: Database["public"]["Enums"]["chunk_source_type"];
         }[];
       };
+      match_knowledge_chunks: {
+        Args: {
+          p_include_stay_only?: boolean;
+          p_limit?: number;
+          p_property_id: string;
+          p_query: string;
+          p_query_embedding?: string;
+        };
+        Returns: {
+          chunk_id: string;
+          chunk_index: number;
+          content: string;
+          score: number;
+          source_id: string;
+          source_type: Database["public"]["Enums"]["chunk_source_type"];
+          visibility: Database["public"]["Enums"]["visibility"];
+        }[];
+      };
       regenerate_stay_code: {
         Args: { p_code_hash: string; p_stay_id: string };
         Returns: undefined;

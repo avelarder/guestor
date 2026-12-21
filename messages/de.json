@@ -538,5 +538,18 @@
     "rulesAcknowledge": "Ich habe die Hausregeln gelesen",
     "essentialsTitle": "Check-in-Essentials",
     "checkoutLabel": "Check-out"
+  },
+  "ask": {
+    "title": "Frag mich alles",
+    "placeholder": "Frage zu deinem Aufenthalt…",
+    "send": "Senden",
+    "thinking": "Denke nach…",
+    "error": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "rateLimited": "Du stellst zu viele Fragen — warte einen Moment und versuche es erneut.",
+    "notFound": "Das konnte ich im Guide nicht finden. Dein Gastgeber kann helfen.",
+    "searchIntro": "Das habe ich im Guide gefunden:",
+    "aboutSection": "Zu: {section}",
+    "citationsLabel": "Quellen",
+    "mediaLabel": "Fotos und Videos"
   }
 }

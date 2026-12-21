@@ -538,5 +538,18 @@
     "rulesAcknowledge": "Ho letto le regole della casa",
     "essentialsTitle": "Essenziali del check-in",
     "checkoutLabel": "Check-out"
+  },
+  "ask": {
+    "title": "Chiedimi pure",
+    "placeholder": "Fai una domanda sul tuo soggiorno…",
+    "send": "Invia",
+    "thinking": "Sto pensando…",
+    "error": "Qualcosa è andato storto. Riprova.",
+    "rateLimited": "Stai facendo troppe domande — attendi un momento e riprova.",
+    "notFound": "Non ho trovato questa informazione nella guida. Il tuo host può aiutarti.",
+    "searchIntro": "Ecco cosa ho trovato nella guida:",
+    "aboutSection": "Informazioni su: {section}",
+    "citationsLabel": "Fonti",
+    "mediaLabel": "Foto e video"
   }
 }

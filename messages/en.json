@@ -538,5 +538,18 @@
     "rulesAcknowledge": "I have read the house rules",
     "essentialsTitle": "Check-in essentials",
     "checkoutLabel": "Check-out"
+  },
+  "ask": {
+    "title": "Ask me anything",
+    "placeholder": "Ask about your stay…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "error": "Something went wrong. Please try again.",
+    "rateLimited": "You are asking too fast — please wait a moment and try again.",
+    "notFound": "I could not find that in the guide. Your host can help.",
+    "searchIntro": "Here is what I found in the guide:",
+    "aboutSection": "About: {section}",
+    "citationsLabel": "Sources",
+    "mediaLabel": "Photos and videos"
   }
 }

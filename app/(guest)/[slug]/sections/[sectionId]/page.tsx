@@ -64,15 +64,13 @@ async function SectionContent({ params }: { params: Params }) {
         <h1 className="text-2xl font-semibold">{section.name}</h1>
       </header>
 
-      <button
-        type="button"
-        disabled
-        title={t("comingSoon")}
-        className="bg-card ring-border text-muted-foreground mb-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-full opacity-80 ring-1"
+      <Link
+        href={`/${slug}/ask?section=${section.id}`}
+        className="bg-card ring-border text-foreground hover:bg-accent focus-visible:outline-ring mb-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-full ring-1 transition-colors focus-visible:outline-2"
       >
-        <MessageCircleQuestion className="size-4" aria-hidden />
-        {t("askAboutRoom")} · {t("comingSoon")}
-      </button>
+        <MessageCircleQuestion className="text-primary size-4" aria-hidden />
+        {t("askAboutRoom")}
+      </Link>
 
       <GallerySlot items={galleryItems} />
 

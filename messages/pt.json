@@ -538,5 +538,18 @@
     "rulesAcknowledge": "Li as regras da casa",
     "essentialsTitle": "Essenciais do check-in",
     "checkoutLabel": "Check-out"
+  },
+  "ask": {
+    "title": "Pergunte-me qualquer coisa",
+    "placeholder": "Pergunte sobre a sua estadia…",
+    "send": "Enviar",
+    "thinking": "A pensar…",
+    "error": "Algo correu mal. Tente novamente.",
+    "rateLimited": "Está a perguntar demasiado depressa — aguarde um momento e tente novamente.",
+    "notFound": "Não encontrei isso no guia. O seu anfitrião pode ajudar.",
+    "searchIntro": "Aqui está o que encontrei no guia:",
+    "aboutSection": "Sobre: {section}",
+    "citationsLabel": "Fontes",
+    "mediaLabel": "Fotos e vídeos"
   }
 }

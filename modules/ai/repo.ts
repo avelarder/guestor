@@ -1,6 +1,10 @@
 import type { Json } from "@/lib/supabase/database.types";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
-import type { MediaKind } from "@/modules/media/schema";
+import type {
+  GuestMediaRow,
+  MediaKind,
+  MediaStatus,
+} from "@/modules/media/schema";
 import type {
   KnowledgeItem,
   KnowledgeSchedule,
@@ -274,4 +278,264 @@ export async function listIndexDrift(
     sectionId: row.section_id,
     kind: row.kind,
   }));
+}
+
+// ---------------------------------------------------------------------------
+// Ask-me-anything reads/writes (issue #20). Guests never reach the DB; the
+// /api/ask route has already verified the stay session, so all reads go
+// through the service role scoped to the session property.
+// ---------------------------------------------------------------------------
+
+export type MatchedChunk = {
+  chunkId: string;
+  sourceType: "item" | "media";
+  sourceId: string;
+  chunkIndex: number;
+  content: string;
+  visibility: "public" | "stay_only";
+  score: number;
+};
+
+export async function matchKnowledgeChunks(input: {
+  propertyId: string;
+  query: string;
+  queryEmbedding: number[] | null;
+  includeStayOnly: boolean;
+  limit?: number;
+}): Promise<MatchedChunk[]> {
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase.rpc("match_knowledge_chunks", {
+    p_property_id: input.propertyId,
+    p_query: input.query,
+    p_query_embedding: input.queryEmbedding
+      ? `[${input.queryEmbedding.join(",")}]`
+      : undefined,
+    p_include_stay_only: input.includeStayOnly,
+    p_limit: input.limit ?? 6,
+  });
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    chunkId: row.chunk_id,
+    sourceType: row.source_type,
+    sourceId: row.source_id,
+    chunkIndex: row.chunk_index,
+    content: row.content,
+    visibility: row.visibility,
+    score: row.score,
+  }));
+}
+
+// The client may echo back a conversation id; it is only honoured when the
+// conversation is an open `ai` conversation of the same stay and property.
+export async function getOrCreateAiConversation(input: {
+  stayId: string;
+  propertyId: string;
+  conversationId?: string;
+}): Promise<{ id: string }> {
+  const supabase = createServiceRoleClient();
+  if (input.conversationId) {
+    const { data, error } = await supabase
+      .from("conversations")
+      .select("id")
+      .eq("id", input.conversationId)
+      .eq("stay_id", input.stayId)
+      .eq("property_id", input.propertyId)
+      .eq("kind", "ai")
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (error) throw error;
+    if (data) return { id: data.id };
+  }
+  const { data, error } = await supabase
+    .from("conversations")
+    .insert({
+      stay_id: input.stayId,
+      property_id: input.propertyId,
+      kind: "ai",
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+  return { id: data.id };
+}
+
+export type NewMessage = {
+  propertyId: string;
+  conversationId: string;
+  role: "guest" | "assistant" | "host";
+  content: string;
+  citations?: Json;
+  mediaIds?: string[];
+  confidence?: number | null;
+};
+
+export async function insertMessage(message: NewMessage): Promise<string> {
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from("messages")
+    .insert({
+      property_id: message.propertyId,
+      conversation_id: message.conversationId,
+      role: message.role,
+      content: message.content,
+      citations: message.citations ?? [],
+      media_ids: message.mediaIds ?? [],
+      confidence: message.confidence ?? null,
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+  return data.id;
+}
+
+export type RecentMessage = {
+  role: "guest" | "assistant" | "host";
+  content: string;
+};
+
+export async function listRecentMessages(input: {
+  conversationId: string;
+  propertyId: string;
+  limit?: number;
+}): Promise<RecentMessage[]> {
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from("messages")
+    .select("role, content")
+    .eq("conversation_id", input.conversationId)
+    .eq("property_id", input.propertyId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false })
+    .limit(input.limit ?? 6);
+  if (error) throw error;
+  return (data ?? [])
+    .reverse()
+    .map((row) => ({ role: row.role, content: row.content }));
+}
+
+// Source info needed to build citations and resolve media: item title /
+// media caption plus the owning section. Media must still be published.
+export type ChunkSourceRef = {
+  sourceType: "item" | "media";
+  sourceId: string;
+  title: string | null;
+  sectionId: string | null;
+  sectionName: string | null;
+};
+
+export async function listChunkSourceRefs(input: {
+  propertyId: string;
+  itemIds: string[];
+  mediaIds: string[];
+}): Promise<Map<string, ChunkSourceRef>> {
+  const supabase = createServiceRoleClient();
+  const refs = new Map<string, ChunkSourceRef>();
+
+  const [items, media] = await Promise.all([
+    input.itemIds.length === 0
+      ? { data: [], error: null }
+      : await supabase
+          .from("knowledge_items")
+          .select("id, title, section_id, sections(name)")
+          .eq("property_id", input.propertyId)
+          .in("id", input.itemIds)
+          .is("deleted_at", null),
+    input.mediaIds.length === 0
+      ? { data: [], error: null }
+      : await supabase
+          .from("media_assets")
+          .select("id, caption, section_id, sections(name)")
+          .eq("property_id", input.propertyId)
+          .eq("status", "published")
+          .in("id", input.mediaIds)
+          .is("deleted_at", null),
+  ]);
+  if (items.error) throw items.error;
+  if (media.error) throw media.error;
+
+  type RefRow = {
+    id: string;
+    section_id: string | null;
+    sections: { name: string } | { name: string }[] | null;
+  };
+  const sectionName = (row: RefRow) =>
+    Array.isArray(row.sections)
+      ? (row.sections[0]?.name ?? null)
+      : (row.sections?.name ?? null);
+
+  for (const row of items.data as unknown as (RefRow & { title: string })[]) {
+    refs.set(`item:${row.id}`, {
+      sourceType: "item",
+      sourceId: row.id,
+      title: row.title,
+      sectionId: row.section_id,
+      sectionName: sectionName(row),
+    });
+  }
+  for (const row of media.data as unknown as (RefRow & {
+    caption: string | null;
+  })[]) {
+    refs.set(`media:${row.id}`, {
+      sourceType: "media",
+      sourceId: row.id,
+      title: row.caption,
+      sectionId: row.section_id,
+      sectionName: sectionName(row),
+    });
+  }
+  return refs;
+}
+
+const ASK_MEDIA_COLUMNS =
+  "id, kind, caption, alt, storage_path, mux_playback_id, width, height";
+
+type AskMediaDbRow = {
+  id: string;
+  kind: MediaKind;
+  caption: string | null;
+  alt: string | null;
+  storage_path: string | null;
+  mux_playback_id: string | null;
+  width: number | null;
+  height: number | null;
+};
+
+// Media rows for the `media` chunk ids the model selected — published only,
+// same property. Feeds buildGalleryItems for the answer photos.
+export async function listAskMedia(input: {
+  propertyId: string;
+  mediaIds: string[];
+}): Promise<GuestMediaRow[]> {
+  if (input.mediaIds.length === 0) return [];
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from("media_assets")
+    .select(ASK_MEDIA_COLUMNS)
+    .eq("property_id", input.propertyId)
+    .eq("status", "published" satisfies MediaStatus)
+    .in("id", input.mediaIds)
+    .is("deleted_at", null);
+  if (error) throw error;
+  const rows = new Map(
+    (data ?? []).map((row) => {
+      const r = row as unknown as AskMediaDbRow;
+      return [
+        r.id,
+        {
+          id: r.id,
+          kind: r.kind,
+          caption: r.caption,
+          alt: r.alt,
+          storagePath: r.storage_path,
+          muxPlaybackId: r.mux_playback_id,
+          width: r.width,
+          height: r.height,
+        },
+      ];
+    }),
+  );
+  // The caller's id list carries the relevance order; DB order is arbitrary.
+  return input.mediaIds
+    .map((id) => rows.get(id))
+    .filter((row): row is GuestMediaRow => row !== undefined);
 }
