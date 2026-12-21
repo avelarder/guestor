@@ -1,6 +1,6 @@
 "use client";
 
-import { SendHorizonal, Sparkles } from "lucide-react";
+import { Globe, SendHorizonal, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 
@@ -8,12 +8,14 @@ import { useHydrated } from "@/lib/use-hydrated";
 import type { GalleryItem } from "@/modules/media/schema";
 import { HlsVideo } from "@/modules/guest/ui/hls-video";
 
-type Citation = {
-  sourceType: string;
-  sourceId: string;
-  title: string;
-  href: string;
-};
+type Citation =
+  | {
+      sourceType: "item" | "media";
+      sourceId: string;
+      title: string;
+      href: string;
+    }
+  | { sourceType: "web"; title: string; url: string };
 
 type ChatMessage = {
   role: "guest" | "assistant";
@@ -21,6 +23,7 @@ type ChatMessage = {
   citations: Citation[];
   media: GalleryItem[];
   error: boolean;
+  mode: string | null;
 };
 
 type Labels = {
@@ -30,6 +33,8 @@ type Labels = {
   error: string;
   citations: string;
   media: string;
+  fromWeb: string;
+  webDisclaimer: string;
 };
 
 const emptyAssistant = (): ChatMessage => ({
@@ -38,7 +43,16 @@ const emptyAssistant = (): ChatMessage => ({
   citations: [],
   media: [],
   error: false,
+  mode: null,
 });
+
+function hostname(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+}
 
 function conversationKey(slug: string): string {
   return `ask-conversation:${slug}`;
@@ -77,7 +91,14 @@ export function AskChat({
     setQuestion("");
     setMessages((current) => [
       ...current,
-      { role: "guest", text, citations: [], media: [], error: false },
+      {
+        role: "guest",
+        text,
+        citations: [],
+        media: [],
+        error: false,
+        mode: null,
+      },
       emptyAssistant(),
     ]);
 
@@ -131,6 +152,14 @@ export function AskChat({
           } else if (event.type === "delta") {
             const delta = String(event.text ?? "");
             updateLast((m) => ({ ...m, text: m.text + delta }));
+          } else if (event.type === "reset") {
+            // The guide answer is being replaced by a web answer.
+            updateLast((m) => ({
+              ...m,
+              text: "",
+              citations: [],
+              media: [],
+            }));
           } else if (event.type === "final") {
             const final = event;
             updateLast((m) => ({
@@ -138,6 +167,7 @@ export function AskChat({
               text: String(final.answer ?? m.text),
               citations: (final.citations as Citation[]) ?? [],
               media: (final.media as GalleryItem[]) ?? [],
+              mode: typeof final.mode === "string" ? final.mode : null,
             }));
           } else if (event.type === "error") {
             const message = String(event.message ?? labels.error);
@@ -169,6 +199,17 @@ export function AskChat({
             </div>
           ) : (
             <div key={index} className="flex flex-col gap-2">
+              {message.mode === "web" ? (
+                <div className="flex flex-col gap-1">
+                  <span className="bg-card ring-border text-muted-foreground inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs ring-1">
+                    <Globe className="size-3" aria-hidden />
+                    {labels.fromWeb}
+                  </span>
+                  <p className="text-muted-foreground text-xs">
+                    {labels.webDisclaimer}
+                  </p>
+                </div>
+              ) : null}
               <div className="flex items-start gap-2">
                 <Sparkles
                   className="text-primary mt-1 size-4 shrink-0"
@@ -190,16 +231,32 @@ export function AskChat({
                   aria-label={labels.citations}
                   className="flex flex-wrap gap-2 pl-6"
                 >
-                  {message.citations.map((citation) => (
-                    <li key={`${citation.sourceType}:${citation.sourceId}`}>
-                      <Link
-                        href={citation.href}
-                        className="bg-card ring-border hover:bg-accent focus-visible:outline-ring inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ring-1 focus-visible:outline-2"
-                      >
-                        {citation.title}
-                      </Link>
-                    </li>
-                  ))}
+                  {message.citations.map((citation) =>
+                    citation.sourceType === "web" ? (
+                      <li key={`web:${citation.url}`}>
+                        <a
+                          href={citation.url}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          className="bg-card ring-border hover:bg-accent focus-visible:outline-ring inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ring-1 focus-visible:outline-2"
+                        >
+                          {citation.title}
+                          <span className="text-muted-foreground font-normal">
+                            {hostname(citation.url)}
+                          </span>
+                        </a>
+                      </li>
+                    ) : (
+                      <li key={`${citation.sourceType}:${citation.sourceId}`}>
+                        <Link
+                          href={citation.href}
+                          className="bg-card ring-border hover:bg-accent focus-visible:outline-ring inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ring-1 focus-visible:outline-2"
+                        >
+                          {citation.title}
+                        </Link>
+                      </li>
+                    ),
+                  )}
                 </ul>
               ) : null}
               {message.media.length > 0 ? (

@@ -264,6 +264,110 @@ test.describe("guest ask-me-anything (search mode)", () => {
     ).toBeVisible();
   });
 
+  test("web answers show the badge, disclaimer and external citations", async ({
+    page,
+  }, testInfo) => {
+    const seeded = await seed(testInfo);
+    await unlock(page, seeded.slug, seeded.code);
+
+    const ndjson =
+      [
+        { type: "start", conversationId: "conv-e2e" },
+        { type: "delta", text: "It is sunny " },
+        { type: "delta", text: "in Lisboa." },
+        {
+          type: "final",
+          answer: "It is sunny in Lisboa.",
+          citations: [
+            {
+              sourceType: "web",
+              title: "Weather",
+              url: "https://weather.example.com/lisboa",
+            },
+          ],
+          media: [],
+          confidence: null,
+          needsHost: false,
+          mode: "web",
+        },
+      ]
+        .map((event) => JSON.stringify(event))
+        .join("\n") + "\n";
+    await page.route("**/api/ask", (route) =>
+      route.fulfill({
+        status: 200,
+        headers: { "content-type": "application/x-ndjson" },
+        body: ndjson,
+      }),
+    );
+
+    await page.goto(`/${seeded.slug}/ask`);
+    const ask = page.getByRole("button", { name: /send/i });
+    await expect(ask).toBeEnabled();
+    await page
+      .getByPlaceholder(/ask about your stay/i)
+      .fill("What is the weather?");
+    await ask.click();
+
+    await expect(page.getByText("From the web", { exact: true })).toBeVisible();
+    await expect(page.getByText(/comes from the web/i)).toBeVisible();
+    await expect(page.getByText("It is sunny in Lisboa.")).toBeVisible();
+    const citation = page.getByRole("link", { name: /Weather/ });
+    await expect(citation).toBeVisible();
+    await expect(citation).toHaveAttribute(
+      "href",
+      "https://weather.example.com/lisboa",
+    );
+    await expect(citation).toHaveAttribute("target", "_blank");
+    await expect(page.getByText("weather.example.com")).toBeVisible();
+  });
+
+  test("reset clears a streamed guide answer before the web answer", async ({
+    page,
+  }, testInfo) => {
+    const seeded = await seed(testInfo);
+    await unlock(page, seeded.slug, seeded.code);
+
+    const ndjson =
+      [
+        { type: "start", conversationId: "conv-e2e" },
+        { type: "delta", text: "Maybe try the fusebox." },
+        { type: "reset" },
+        { type: "delta", text: "Ask your host about the fusebox." },
+        {
+          type: "final",
+          answer: "Ask your host about the fusebox.",
+          citations: [],
+          media: [],
+          confidence: null,
+          needsHost: true,
+          mode: "web",
+        },
+      ]
+        .map((event) => JSON.stringify(event))
+        .join("\n") + "\n";
+    await page.route("**/api/ask", (route) =>
+      route.fulfill({
+        status: 200,
+        headers: { "content-type": "application/x-ndjson" },
+        body: ndjson,
+      }),
+    );
+
+    await page.goto(`/${seeded.slug}/ask`);
+    const ask = page.getByRole("button", { name: /send/i });
+    await expect(ask).toBeEnabled();
+    await page
+      .getByPlaceholder(/ask about your stay/i)
+      .fill("Where is the fusebox?");
+    await ask.click();
+
+    await expect(
+      page.getByText("Ask your host about the fusebox."),
+    ).toBeVisible();
+    await expect(page.getByText("Maybe try the fusebox.")).toHaveCount(0);
+  });
+
   test("Ask about this room opens the chat scoped to the section", async ({
     page,
   }, testInfo) => {

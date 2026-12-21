@@ -20,6 +20,7 @@ const serverSchema = z.object({
 const optionalSchema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_CHAT_MODEL: z.string().optional(),
+  OPENAI_CLASSIFIER_MODEL: z.string().optional(),
   OPENAI_EMBEDDING_MODEL: z.string().optional(),
   OPENAI_VISION_MODEL: z.string().optional(),
   INNGEST_EVENT_KEY: z.string().optional(),

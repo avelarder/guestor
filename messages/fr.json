@@ -550,6 +550,9 @@
     "searchIntro": "Voici ce que j'ai trouvé dans le guide :",
     "aboutSection": "À propos de : {section}",
     "citationsLabel": "Sources",
-    "mediaLabel": "Photos et vidéos"
+    "mediaLabel": "Photos et vidéos",
+    "fromWeb": "Depuis le web",
+    "webDisclaimer": "Cette réponse provient du web, pas du guide de votre hôte.",
+    "smalltalk": "Bonjour ! Je réponds volontiers à vos questions sur votre séjour."
   }
 }

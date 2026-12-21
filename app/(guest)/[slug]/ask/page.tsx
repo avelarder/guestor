@@ -75,6 +75,8 @@ async function AskContent({
           error: ta("error"),
           citations: ta("citationsLabel"),
           media: ta("mediaLabel"),
+          fromWeb: ta("fromWeb"),
+          webDisclaimer: ta("webDisclaimer"),
         }}
       />
     </GuestShell>

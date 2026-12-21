@@ -51,4 +51,23 @@ describe("encodeAskEvent", () => {
     expect(line.endsWith("\n")).toBe(true);
     expect(JSON.parse(line)).toEqual({ type: "delta", text: "hi" });
   });
+
+  it("encodes reset and web-citation events", () => {
+    expect(JSON.parse(encodeAskEvent({ type: "reset" }))).toEqual({
+      type: "reset",
+    });
+    expect(
+      JSON.parse(
+        encodeAskEvent({
+          type: "final",
+          answer: "a",
+          citations: [{ sourceType: "web", title: "T", url: "https://x.test" }],
+          media: [],
+          confidence: null,
+          needsHost: false,
+          mode: "web",
+        }),
+      ).mode,
+    ).toBe("web");
+  });
 });

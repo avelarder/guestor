@@ -539,3 +539,31 @@ export async function listAskMedia(input: {
     .map((id) => rows.get(id))
     .filter((row): row is GuestMediaRow => row !== undefined);
 }
+
+// Grounding for web answers (issue #21): city, coordinates and timezone
+// of a live property — never name, slug or address.
+export type AskLocationRow = {
+  city: string | null;
+  lat: number | null;
+  lng: number | null;
+  timezone: string;
+};
+
+export async function getAskLocation(
+  propertyId: string,
+): Promise<AskLocationRow> {
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from("properties")
+    .select("city, lat, lng, timezone")
+    .eq("id", propertyId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  return {
+    city: data?.city ?? null,
+    lat: data?.lat ?? null,
+    lng: data?.lng ?? null,
+    timezone: data?.timezone ?? "UTC",
+  };
+}
