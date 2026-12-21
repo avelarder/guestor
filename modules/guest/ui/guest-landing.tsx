@@ -127,15 +127,13 @@ export async function GuestLanding({
 
       <div className="bg-background/95 border-border fixed inset-x-0 bottom-0 border-t px-4 py-3 backdrop-blur">
         <div className="mx-auto max-w-lg">
-          <button
-            type="button"
-            disabled
-            title={t("comingSoon")}
-            className={`${placeholderClass} justify-start px-4`}
+          <Link
+            href={`/${slug}/ask`}
+            className="bg-card ring-border hover:bg-accent focus-visible:outline-ring flex min-h-12 w-full items-center justify-start gap-2 rounded-full px-4 ring-1 transition-colors focus-visible:outline-2"
           >
-            <Sparkles className="size-4" aria-hidden />
-            {t("askBar")} · {t("comingSoon")}
-          </button>
+            <Sparkles className="text-primary size-4" aria-hidden />
+            <span className="text-sm font-medium">{t("askBar")}</span>
+          </Link>
         </div>
       </div>
     </GuestShell>

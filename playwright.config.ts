@@ -57,6 +57,8 @@ export default defineConfig({
       // Inngest is unconfigured in e2e: event sends fail fast and the
       // best-effort emit/swallow path is exercised.
       INNGEST_EVENT_KEY: "",
+      // /api/ask runs in search-only mode in e2e: no OpenAI key, ever.
+      OPENAI_API_KEY: "",
       ...supabaseEnv,
     },
   },
