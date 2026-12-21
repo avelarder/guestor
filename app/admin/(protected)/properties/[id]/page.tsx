@@ -10,6 +10,7 @@ import { getOwnProperty } from "@/modules/properties/repo";
 import { DeletePropertyDialog } from "@/modules/properties/ui/delete-property-dialog";
 import { PropertyForm } from "@/modules/properties/ui/property-form";
 import { WifiPasswordField } from "@/modules/properties/ui/wifi-password-field";
+import { QrKitLinks } from "@/modules/qr-kit/ui/qr-kit-links";
 
 async function EditPropertyContent({
   params,
@@ -66,6 +67,7 @@ async function EditPropertyContent({
         propertyId={property.id}
         hasPassword={property.hasWifiPassword}
       />
+      <QrKitLinks propertyId={property.id} />
       <DeletePropertyDialog
         propertyId={property.id}
         propertyName={property.name}

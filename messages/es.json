@@ -120,6 +120,19 @@
     "knowledge": "Conocimiento",
     "stays": "Estancias"
   },
+  "qrKit": {
+    "title": "Kit de QR para imprimir",
+    "description": "Imprime una tarjeta para la propiedad: los huéspedes la escanean para abrir la guía y conectarse al Wi-Fi.",
+    "downloadA4": "Descargar PDF A4",
+    "downloadA6": "Descargar tarjeta A6 en PDF",
+    "appHeading": "Guía del huésped",
+    "appScan": "Escanea con la cámara de tu teléfono para abrir la guía del huésped.",
+    "appCode": "O abre esta dirección en tu navegador.",
+    "wifiHeading": "Wi-Fi",
+    "wifiScan": "Escanea con la cámara de tu teléfono para conectarte al Wi-Fi.",
+    "wifiNetwork": "Red: {ssid}",
+    "wifiOpen": "No se necesita contraseña."
+  },
   "media": {
     "title": "Multimedia",
     "dropzone": "Arrastra fotos o vídeos aquí",

@@ -79,7 +79,9 @@ test.describe("property management", () => {
       await slug.click();
       await slug.press("End");
       await slug.pressSequentially("x");
-      await expect(page.getByText(/QR codes|QR|códigos QR/i)).toBeVisible({
+      await expect(
+        page.getByText(/printed QR codes|códigos QR impresos/i),
+      ).toBeVisible({
         timeout: 2000,
       });
     }).toPass({ timeout: 20000 });
