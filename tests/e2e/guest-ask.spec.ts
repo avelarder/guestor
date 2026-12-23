@@ -368,6 +368,95 @@ test.describe("guest ask-me-anything (search mode)", () => {
     await expect(page.getByText("Maybe try the fusebox.")).toHaveCount(0);
   });
 
+  test("an escalated answer shows the disabled 'Ask the host' CTA", async ({
+    page,
+  }, testInfo) => {
+    const seeded = await seed(testInfo);
+    await unlock(page, seeded.slug, seeded.code);
+
+    const ndjson =
+      [
+        { type: "start", conversationId: "conv-e2e" },
+        { type: "delta", text: "I could not find that in the guide." },
+        {
+          type: "final",
+          answer: "I could not find that in the guide.",
+          citations: [],
+          media: [],
+          confidence: 0,
+          needsHost: true,
+          mode: "ai",
+        },
+      ]
+        .map((event) => JSON.stringify(event))
+        .join("\n") + "\n";
+    await page.route("**/api/ask", (route) =>
+      route.fulfill({
+        status: 200,
+        headers: { "content-type": "application/x-ndjson" },
+        body: ndjson,
+      }),
+    );
+
+    await page.goto(`/${seeded.slug}/ask`);
+    const ask = page.getByRole("button", { name: /send/i });
+    await expect(ask).toBeEnabled();
+    await page
+      .getByPlaceholder(/ask about your stay/i)
+      .fill("Where is the fusebox?");
+    await ask.click();
+
+    await expect(page.getByText(/your host can help with this/i)).toBeVisible();
+    const cta = page.getByRole("button", { name: /ask the host/i });
+    await expect(cta).toBeVisible();
+    await expect(cta).toBeDisabled();
+    await expect(cta).toHaveText(/coming soon/i);
+  });
+
+  test("a confident answer shows no 'Ask the host' CTA", async ({
+    page,
+  }, testInfo) => {
+    const seeded = await seed(testInfo);
+    await unlock(page, seeded.slug, seeded.code);
+
+    const ndjson =
+      [
+        { type: "start", conversationId: "conv-e2e" },
+        { type: "delta", text: "In the kitchen drawer." },
+        {
+          type: "final",
+          answer: "In the kitchen drawer.",
+          citations: [],
+          media: [],
+          confidence: 0.9,
+          needsHost: false,
+          mode: "ai",
+        },
+      ]
+        .map((event) => JSON.stringify(event))
+        .join("\n") + "\n";
+    await page.route("**/api/ask", (route) =>
+      route.fulfill({
+        status: 200,
+        headers: { "content-type": "application/x-ndjson" },
+        body: ndjson,
+      }),
+    );
+
+    await page.goto(`/${seeded.slug}/ask`);
+    const ask = page.getByRole("button", { name: /send/i });
+    await expect(ask).toBeEnabled();
+    await page
+      .getByPlaceholder(/ask about your stay/i)
+      .fill("Where is the screwdriver?");
+    await ask.click();
+
+    await expect(page.getByText("In the kitchen drawer.")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /ask the host/i }),
+    ).toHaveCount(0);
+  });
+
   test("Ask about this room opens the chat scoped to the section", async ({
     page,
   }, testInfo) => {

@@ -24,6 +24,7 @@ type ChatMessage = {
   media: GalleryItem[];
   error: boolean;
   mode: string | null;
+  needsHost: boolean;
 };
 
 type Labels = {
@@ -35,6 +36,9 @@ type Labels = {
   media: string;
   fromWeb: string;
   webDisclaimer: string;
+  askHost: string;
+  askHostHint: string;
+  comingSoon: string;
 };
 
 const emptyAssistant = (): ChatMessage => ({
@@ -44,7 +48,27 @@ const emptyAssistant = (): ChatMessage => ({
   media: [],
   error: false,
   mode: null,
+  needsHost: false,
 });
+
+// Placeholder until #25 wires it to the host chat with the question
+// pre-filled — same pattern as the landing's "Contact host".
+function AskHostCta({ labels }: { labels: Labels }) {
+  return (
+    <div className="flex flex-col gap-1 pl-6">
+      <p className="text-muted-foreground text-xs">{labels.askHostHint}</p>
+      <button
+        type="button"
+        disabled
+        aria-disabled="true"
+        title={labels.comingSoon}
+        className="bg-card ring-border text-muted-foreground inline-flex min-h-11 w-fit items-center rounded-full px-4 text-sm font-medium ring-1"
+      >
+        {labels.askHost} · {labels.comingSoon}
+      </button>
+    </div>
+  );
+}
 
 function hostname(url: string): string {
   try {
@@ -98,6 +122,7 @@ export function AskChat({
         media: [],
         error: false,
         mode: null,
+        needsHost: false,
       },
       emptyAssistant(),
     ]);
@@ -168,6 +193,7 @@ export function AskChat({
               citations: (final.citations as Citation[]) ?? [],
               media: (final.media as GalleryItem[]) ?? [],
               mode: typeof final.mode === "string" ? final.mode : null,
+              needsHost: final.needsHost === true,
             }));
           } else if (event.type === "error") {
             const message = String(event.message ?? labels.error);
@@ -296,6 +322,7 @@ export function AskChat({
                   ))}
                 </ul>
               ) : null}
+              {message.needsHost ? <AskHostCta labels={labels} /> : null}
             </div>
           ),
         )}

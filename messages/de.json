@@ -553,6 +553,17 @@
     "mediaLabel": "Fotos und Videos",
     "fromWeb": "Aus dem Web",
     "webDisclaimer": "Diese Antwort stammt aus dem Web, nicht aus dem Guide deines Gastgebers.",
-    "smalltalk": "Hallo! Ich helfe dir gerne bei Fragen zu deinem Aufenthalt — frag einfach."
+    "smalltalk": "Hallo! Ich helfe dir gerne bei Fragen zu deinem Aufenthalt — frag einfach.",
+    "askHost": "Den Gastgeber fragen",
+    "askHostHint": "Dein Gastgeber kann dir dabei helfen.",
+    "comingSoon": "Demnächst"
+  },
+  "unanswered": {
+    "title": "Unbeantwortete Fragen",
+    "linkWithCount": "Unbeantwortete Fragen ({count})",
+    "empty": "Derzeit keine unbeantworteten Fragen.",
+    "stay": "Aufenthalt: {checkIn} – {checkOut}",
+    "locale": "Sprache: {locale}",
+    "backToProperty": "Zurück zur Unterkunft"
   }
 }

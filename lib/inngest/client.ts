@@ -33,6 +33,16 @@ export const knowledgeSavedEvent = eventType("knowledge.saved", {
   }),
 });
 
+// Payload carries ids only — consumers (#29) load the question with the
+// service role so the text never travels through the event bus.
+export const questionUnansweredEvent = eventType("question.unanswered", {
+  schema: z.object({
+    unansweredId: z.uuid(),
+    propertyId: z.uuid(),
+    stayId: z.uuid(),
+  }),
+});
+
 export const muxVideoAssetReadyEvent = eventType("mux.video.asset.ready", {
   schema: muxAssetSchema,
 });
