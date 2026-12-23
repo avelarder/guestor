@@ -7,10 +7,9 @@ import { logger } from "@/lib/telemetry";
 import type { Locale } from "@/modules/i18n/schema";
 
 import { findOpenDuplicate, insertUnanswered } from "./repo";
+import { normalizeQuestion } from "./schema";
 
-export function normalizeQuestion(question: string): string {
-  return question.trim().toLowerCase().replace(/\s+/g, " ");
-}
+export { normalizeQuestion };
 
 // Dedupes per stay on the normalized question, then logs and notifies. A
 // failed inngest send is best effort (#29 re-reads the row anyway): warn +

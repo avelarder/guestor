@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import type { Locale } from "@/modules/i18n/schema";
 
-import { normalizeQuestion } from "./service";
+import { normalizeQuestion } from "./schema";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
