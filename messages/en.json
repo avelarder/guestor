@@ -550,6 +550,9 @@
     "searchIntro": "Here is what I found in the guide:",
     "aboutSection": "About: {section}",
     "citationsLabel": "Sources",
-    "mediaLabel": "Photos and videos"
+    "mediaLabel": "Photos and videos",
+    "fromWeb": "From the web",
+    "webDisclaimer": "This answer comes from the web, not from your host's guide.",
+    "smalltalk": "Hello! I'm happy to help with anything about your stay — just ask."
   }
 }

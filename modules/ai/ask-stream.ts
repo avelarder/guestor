@@ -1,15 +1,22 @@
 import type { GalleryItem } from "@/modules/media/schema";
 
-export type AskCitation = {
+export type GuideCitation = {
   sourceType: "item" | "media";
   sourceId: string;
   title: string;
   href: string;
 };
 
+export type WebCitation = { sourceType: "web"; title: string; url: string };
+
+export type AskCitation = GuideCitation | WebCitation;
+
 export type AskEvent =
   | { type: "start"; conversationId: string }
   | { type: "delta"; text: string }
+  // The guide answer is replaced by a web answer: the client clears the
+  // answer text streamed so far.
+  | { type: "reset" }
   | {
       type: "final";
       answer: string;
@@ -17,7 +24,7 @@ export type AskEvent =
       media: GalleryItem[];
       confidence: number | null;
       needsHost: boolean;
-      mode: "ai" | "search";
+      mode: "ai" | "search" | "web" | "smalltalk";
     }
   | { type: "error"; message: string };
 

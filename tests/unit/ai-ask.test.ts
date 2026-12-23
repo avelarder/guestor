@@ -14,7 +14,11 @@ const mocks = vi.hoisted(() => ({
   matchKnowledgeChunks: vi.fn(),
   listChunkSourceRefs: vi.fn(),
   listAskMedia: vi.fn(),
+  getAskLocation: vi.fn(),
   embedTexts: vi.fn(),
+  classifyQuestion: vi.fn(),
+  isSmalltalk: vi.fn(),
+  streamWebAnswer: vi.fn(),
   getGuestSection: vi.fn(),
   buildGalleryItems: vi.fn(),
   stream: vi.fn(),
@@ -32,8 +36,16 @@ vi.mock("@/modules/ai/repo", () => ({
   matchKnowledgeChunks: mocks.matchKnowledgeChunks,
   listChunkSourceRefs: mocks.listChunkSourceRefs,
   listAskMedia: mocks.listAskMedia,
+  getAskLocation: mocks.getAskLocation,
 }));
 vi.mock("@/modules/ai/embeddings", () => ({ embedTexts: mocks.embedTexts }));
+vi.mock("@/modules/ai/classify", () => ({
+  classifyQuestion: mocks.classifyQuestion,
+  isSmalltalk: mocks.isSmalltalk,
+}));
+vi.mock("@/modules/ai/web", () => ({
+  streamWebAnswer: mocks.streamWebAnswer,
+}));
 vi.mock("@/modules/sections/repo", () => ({
   getGuestSection: mocks.getGuestSection,
 }));
@@ -133,6 +145,23 @@ beforeEach(() => {
   mocks.listChunkSourceRefs.mockResolvedValue(REFS);
   mocks.listAskMedia.mockResolvedValue([]);
   mocks.buildGalleryItems.mockResolvedValue([]);
+  mocks.getAskLocation.mockResolvedValue({
+    city: "Lisboa",
+    lat: 38.7223,
+    lng: -9.1393,
+    timezone: "Europe/Lisbon",
+  });
+  mocks.classifyQuestion.mockResolvedValue("property");
+  mocks.isSmalltalk.mockReturnValue(false);
+  mocks.streamWebAnswer.mockImplementation(
+    async (input: unknown, onDelta: (text: string) => void) => {
+      onDelta("Web answer.");
+      return {
+        answer: "Web answer.",
+        citations: [{ title: "Tourism", url: "https://visit.com/a" }],
+      };
+    },
+  );
   mocks.matchKnowledgeChunks.mockResolvedValue([chunk({})]);
   mocks.stream.mockReturnValue(
     fakeStream(['{"answer":"In the drawer.","cit'], {
@@ -195,7 +224,7 @@ describe("askQuestion", () => {
       { type: "final" }
     >;
     expect(final.citations).toHaveLength(1);
-    expect(final.citations[0]!.sourceId).toBe("item-1");
+    expect(final.citations[0]).toMatchObject({ sourceId: "item-1" });
     // Index 1 is an item chunk — no media source is resolved.
     expect(mocks.listAskMedia).toHaveBeenCalledWith({
       propertyId: "prop-1",
@@ -218,7 +247,7 @@ describe("askQuestion", () => {
     mocks.stream.mockReturnValue(
       fakeStream([], {
         answer: "A",
-        citations: [],
+        citations: [1],
         media: [1],
         confidence: 0.5,
         needs_host: false,
@@ -271,11 +300,13 @@ describe("askQuestion", () => {
     });
   });
 
-  it("skips the model call and answers not-found when nothing was retrieved", async () => {
+  it("answers not-found in search mode when nothing was retrieved", async () => {
+    mocks.env.OPENAI_API_KEY = "";
     mocks.matchKnowledgeChunks.mockResolvedValue([]);
     const { events, emit } = collect();
     await askQuestion(baseInput, emit);
     expect(mocks.stream).not.toHaveBeenCalled();
+    expect(mocks.streamWebAnswer).not.toHaveBeenCalled();
     const final = events[events.length - 1] as Extract<
       AskEvent,
       { type: "final" }
@@ -409,6 +440,176 @@ describe("askQuestion", () => {
       mediaIds: ["media-1"],
     });
     expect(final.media).toEqual([{ kind: "image", id: "m1" }]);
+  });
+
+  it("answers smalltalk with the canned reply, no retrieval and no model", async () => {
+    mocks.isSmalltalk.mockReturnValue(true);
+    const { events, emit } = collect();
+    await askQuestion({ ...baseInput, question: "hi" }, emit);
+
+    expect(mocks.matchKnowledgeChunks).not.toHaveBeenCalled();
+    expect(mocks.stream).not.toHaveBeenCalled();
+    expect(mocks.streamWebAnswer).not.toHaveBeenCalled();
+    const final = events[events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    expect(final).toMatchObject({
+      type: "final",
+      answer: "t:smalltalk",
+      mode: "smalltalk",
+      confidence: null,
+      needsHost: false,
+      citations: [],
+      media: [],
+    });
+    expect(mocks.insertMessage).toHaveBeenCalledTimes(2);
+    expect(mocks.insertMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ role: "assistant", confidence: null }),
+    );
+  });
+
+  it("treats search-mode smalltalk like any other question (no key)", async () => {
+    mocks.env.OPENAI_API_KEY = "";
+    const { events, emit } = collect();
+    await askQuestion({ ...baseInput, question: "hi" }, emit);
+    // Search mode keeps the #20 contract: guide results only.
+    const final = events[events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    expect(final.mode).toBe("search");
+    expect(mocks.classifyQuestion).not.toHaveBeenCalled();
+  });
+
+  it("routes general questions straight to the web answer", async () => {
+    mocks.classifyQuestion.mockResolvedValue("general");
+    const { events, emit } = collect();
+    await askQuestion(baseInput, emit);
+
+    expect(mocks.stream).not.toHaveBeenCalled();
+    expect(mocks.streamWebAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        question: baseInput.question,
+        propertyFallback: false,
+        location: expect.objectContaining({
+          city: "Lisboa",
+          lat: 38.72,
+          lng: -9.14,
+        }),
+      }),
+      expect.any(Function),
+    );
+    const final = events[events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    expect(final).toMatchObject({
+      type: "final",
+      answer: "Web answer.",
+      mode: "web",
+      confidence: null,
+      needsHost: false,
+      media: [],
+    });
+    expect(final.citations).toEqual([
+      { sourceType: "web", title: "Tourism", url: "https://visit.com/a" },
+    ]);
+    expect(mocks.insertMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        role: "assistant",
+        confidence: null,
+        citations: [
+          { sourceType: "web", title: "Tourism", url: "https://visit.com/a" },
+        ],
+      }),
+    );
+  });
+
+  it("falls back to the web for property questions with no guide chunks", async () => {
+    mocks.matchKnowledgeChunks.mockResolvedValue([]);
+    const { events, emit } = collect();
+    await askQuestion(baseInput, emit);
+
+    expect(mocks.stream).not.toHaveBeenCalled();
+    expect(mocks.streamWebAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ propertyFallback: true }),
+      expect.any(Function),
+    );
+    const final = events[events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    expect(final).toMatchObject({
+      mode: "web",
+      needsHost: true,
+      confidence: null,
+    });
+    // No guide delta was emitted, so no reset is sent.
+    expect(events.some((e) => e.type === "reset")).toBe(false);
+  });
+
+  it("resets the streamed guide answer and falls back to the web on low confidence without citations", async () => {
+    mocks.stream.mockReturnValue(
+      fakeStream(['{"answer":"Maybe try this.","citations":[],"media":[]'], {
+        answer: "Maybe try this.",
+        citations: [],
+        media: [],
+        confidence: 0.3,
+        needs_host: false,
+      }),
+    );
+    const { events, emit } = collect();
+    await askQuestion(baseInput, emit);
+
+    const resetIndex = events.findIndex((e) => e.type === "reset");
+    const finalIndex = events.findIndex((e) => e.type === "final");
+    expect(resetIndex).toBeGreaterThan(-1);
+    expect(resetIndex).toBeLessThan(finalIndex);
+    expect(mocks.streamWebAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ propertyFallback: true }),
+      expect.any(Function),
+    );
+    const final = events[finalIndex] as Extract<AskEvent, { type: "final" }>;
+    expect(final).toMatchObject({ mode: "web", needsHost: true });
+  });
+
+  it("keeps a cited guide answer even at low confidence", async () => {
+    mocks.stream.mockReturnValue(
+      fakeStream([], {
+        answer: "Cited answer.",
+        citations: [1],
+        media: [],
+        confidence: 0.3,
+        needs_host: false,
+      }),
+    );
+    const { events, emit } = collect();
+    await askQuestion(baseInput, emit);
+    expect(mocks.streamWebAnswer).not.toHaveBeenCalled();
+    expect(events.some((e) => e.type === "reset")).toBe(false);
+    const final = events[events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    expect(final.mode).toBe("ai");
+  });
+
+  it("emits a localized error when the web call fails", async () => {
+    mocks.classifyQuestion.mockResolvedValue("general");
+    mocks.streamWebAnswer.mockRejectedValue(new Error("web down"));
+    const { events, emit } = collect();
+    await askQuestion(baseInput, emit);
+    expect(events[events.length - 1]).toEqual({
+      type: "error",
+      message: "t:error",
+    });
+    expect(mocks.captureException).toHaveBeenCalled();
+    // The guest question is kept; no assistant message is stored.
+    expect(mocks.insertMessage).toHaveBeenCalledTimes(1);
+    expect(mocks.insertMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ role: "guest" }),
+    );
   });
 
   it("falls back to parsing the streamed buffer when output_parsed is missing", async () => {

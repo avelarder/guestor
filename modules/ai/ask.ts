@@ -17,11 +17,14 @@ import { getGuestSection } from "@/modules/sections/repo";
 import {
   extractPartialAnswer,
   type AskCitation,
+  type GuideCitation,
   type AskEvent,
 } from "./ask-stream";
+import { classifyQuestion, isSmalltalk } from "./classify";
 import { embedTexts } from "./embeddings";
 import { buildAskContextMessage, buildAskInstructions } from "./prompts";
 import {
+  getAskLocation,
   getOrCreateAiConversation,
   insertMessage,
   listAskMedia,
@@ -31,6 +34,7 @@ import {
   type MatchedChunk,
 } from "./repo";
 import { askAnswerCheckedSchema, askAnswerSchema } from "./schema";
+import { streamWebAnswer } from "./web";
 
 const MAX_MEDIA = 3;
 const SEARCH_CITATIONS = 3;
@@ -65,7 +69,7 @@ async function resolveCitations(input: {
   propertyId: string;
   chunks: MatchedChunk[];
 }): Promise<{
-  citations: Map<string, AskCitation>;
+  citations: Map<string, GuideCitation>;
   refs: Awaited<ReturnType<typeof listChunkSourceRefs>>;
 }> {
   const refs = await listChunkSourceRefs({
@@ -86,7 +90,7 @@ async function resolveCitations(input: {
     ],
   });
 
-  const citations = new Map<string, AskCitation>();
+  const citations = new Map<string, GuideCitation>();
   for (const chunk of input.chunks) {
     const key = `${chunk.sourceType}:${chunk.sourceId}`;
     if (citations.has(key)) continue;
@@ -165,9 +169,47 @@ export async function askQuestion(
   });
   emit({ type: "start", conversationId: conversation.id });
 
+  const storeGuestMessage = () =>
+    insertMessage({
+      propertyId: session.propertyId,
+      conversationId: conversation.id,
+      role: "guest",
+      content: input.question,
+    });
+
+  // Smalltalk gets a canned localized reply: no retrieval, no model call.
+  // Only when a key is configured — search-only mode stays as in #20.
+  const emitSmalltalk = async () => {
+    const answer = t("smalltalk");
+    emit({ type: "delta", text: answer });
+    emit({
+      type: "final",
+      answer,
+      citations: [],
+      media: [],
+      confidence: null,
+      needsHost: false,
+      mode: "smalltalk",
+    });
+    await storeAssistantMessage({
+      propertyId: session.propertyId,
+      conversationId: conversation.id,
+      answer,
+      citations: [],
+      mediaIds: [],
+      confidence: null,
+    });
+  };
+
+  if (env.OPENAI_API_KEY && isSmalltalk(input.question)) {
+    await storeGuestMessage();
+    await emitSmalltalk();
+    return;
+  }
+
   // History loads before the guest message is stored so the current
   // question is not sent to the model twice.
-  const [section, history, embeddings] = await Promise.all([
+  const [section, history, embeddings, location] = await Promise.all([
     input.sectionId
       ? getGuestSection(session.propertyId, input.sectionId)
       : Promise.resolve(null),
@@ -178,14 +220,10 @@ export async function askQuestion(
     }),
     // No key → search-only mode: no embeddings call at all.
     env.OPENAI_API_KEY ? embedTexts([input.question]) : Promise.resolve(null),
+    getAskLocation(session.propertyId),
   ]);
 
-  await insertMessage({
-    propertyId: session.propertyId,
-    conversationId: conversation.id,
-    role: "guest",
-    content: input.question,
-  });
+  await storeGuestMessage();
 
   const sectionName = section?.name ?? null;
   const query = sectionName
@@ -193,13 +231,90 @@ export async function askQuestion(
     : input.question;
   const queryEmbedding = embeddings?.[0] ?? null;
 
-  const chunks = await matchKnowledgeChunks({
-    propertyId: session.propertyId,
-    query,
-    queryEmbedding,
-    includeStayOnly: true,
-    limit: 6,
-  });
+  // Classification runs in parallel with retrieval so property answers
+  // keep their first-token budget.
+  const [chunks, category] = await Promise.all([
+    matchKnowledgeChunks({
+      propertyId: session.propertyId,
+      query,
+      queryEmbedding,
+      includeStayOnly: true,
+      limit: 6,
+    }),
+    env.OPENAI_API_KEY
+      ? classifyQuestion({ question: input.question, history })
+      : Promise.resolve("property" as const),
+  ]);
+  logger.info("ask.category", { category });
+
+  // The web call never receives the property name, address or guide
+  // content — grounding is city, rounded coordinates and timezone only.
+  const runWebAnswer = async (input_: {
+    propertyFallback: boolean;
+    needsHost: boolean;
+  }) => {
+    const lat =
+      location.lat !== null ? Math.round(location.lat * 100) / 100 : null;
+    const lng =
+      location.lng !== null ? Math.round(location.lng * 100) / 100 : null;
+    try {
+      const { answer, citations } = await streamWebAnswer(
+        {
+          question: input.question,
+          locale: input.locale,
+          location: { ...location, lat, lng },
+          propertyFallback: input_.propertyFallback,
+        },
+        (text) => emit({ type: "delta", text }),
+      );
+      const webCitations: AskCitation[] = citations.map((citation) => ({
+        sourceType: "web" as const,
+        title: citation.title,
+        url: citation.url,
+      }));
+      await storeAssistantMessage({
+        propertyId: session.propertyId,
+        conversationId: conversation.id,
+        answer,
+        citations: webCitations,
+        mediaIds: [],
+        confidence: null,
+      });
+      emit({
+        type: "final",
+        answer,
+        citations: webCitations,
+        media: [],
+        confidence: null,
+        needsHost: input_.needsHost,
+        mode: "web",
+      });
+      logger.info("ask.total_ms", { ms: Date.now() - startedAt });
+    } catch (error) {
+      Sentry.captureException(error);
+      emit({ type: "error", message: t("error") });
+    }
+  };
+
+  if (category === "smalltalk") {
+    await emitSmalltalk();
+    return;
+  }
+
+  if (category === "general") {
+    await runWebAnswer({ propertyFallback: false, needsHost: false });
+    return;
+  }
+
+  if (chunks.length === 0 && env.OPENAI_API_KEY) {
+    // property/local with no guide facts → web fallback (#21). No guide
+    // delta was emitted, so no reset is needed.
+    await runWebAnswer({
+      propertyFallback: category === "property",
+      needsHost: category === "property",
+    });
+    return;
+  }
 
   if (chunks.length === 0) {
     const answer = t("notFound");
@@ -334,10 +449,22 @@ export async function askQuestion(
     ...new Map(
       citedChunks
         .map((chunk) => citations.get(`${chunk.sourceType}:${chunk.sourceId}`))
-        .filter((c): c is AskCitation => c !== undefined)
+        .filter((c): c is GuideCitation => c !== undefined)
         .map((c) => [`${c.sourceType}:${c.sourceId}`, c]),
     ).values(),
   ];
+
+  // A guide answer with no valid citations and low confidence has no
+  // facts behind it — fall back to the web (#21 §9 step 5). A cited
+  // answer is never replaced, whatever the confidence.
+  if (finalCitations.length === 0 && answer.confidence < 0.6) {
+    if (emittedLength > 0) emit({ type: "reset" });
+    await runWebAnswer({
+      propertyFallback: category === "property",
+      needsHost: category === "property",
+    });
+    return;
+  }
 
   // Media come from the union of the model's `media` selection and the
   // media chunks it cited — deduped, capped at MAX_MEDIA in resolveMedia.
