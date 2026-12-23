@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   buildGalleryItems: vi.fn(),
   stream: vi.fn(),
   captureException: vi.fn(),
+  recordUnansweredQuestion: vi.fn(),
 }));
 
 vi.mock("@/lib/env", () => ({ env: mocks.env }));
@@ -51,6 +52,9 @@ vi.mock("@/modules/sections/repo", () => ({
 }));
 vi.mock("@/modules/media/service", () => ({
   buildGalleryItems: mocks.buildGalleryItems,
+}));
+vi.mock("@/modules/unanswered/service", () => ({
+  recordUnansweredQuestion: mocks.recordUnansweredQuestion,
 }));
 vi.mock("next-intl/server", () => ({
   getTranslations: vi.fn(async () => (key: string) => `t:${key}`),
@@ -162,6 +166,7 @@ beforeEach(() => {
       };
     },
   );
+  mocks.recordUnansweredQuestion.mockResolvedValue("u-1");
   mocks.matchKnowledgeChunks.mockResolvedValue([chunk({})]);
   mocks.stream.mockReturnValue(
     fakeStream(['{"answer":"In the drawer.","cit'], {
@@ -633,6 +638,148 @@ describe("askQuestion", () => {
       answer: "Fallback works.",
       confidence: 0.7,
     });
+  });
+
+  it("escalates a cited low-confidence answer and records the question", async () => {
+    mocks.stream.mockReturnValue(
+      fakeStream([], {
+        answer: "Cited answer.",
+        citations: [1],
+        media: [],
+        confidence: 0.3,
+        needs_host: false,
+      }),
+    );
+    const { events, emit } = collect();
+    await askQuestion(baseInput, emit);
+    const final = events[events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    expect(final).toMatchObject({ mode: "ai", needsHost: true });
+    expect(mocks.recordUnansweredQuestion).toHaveBeenCalledWith({
+      propertyId: "prop-1",
+      stayId: "stay-1",
+      question: baseInput.question,
+      locale: "en",
+    });
+  });
+
+  it("escalates when the model sets needs_host", async () => {
+    mocks.stream.mockReturnValue(
+      fakeStream([], {
+        answer: "Cited answer.",
+        citations: [1],
+        media: [],
+        confidence: 0.9,
+        needs_host: true,
+      }),
+    );
+    const { events, emit } = collect();
+    await askQuestion(baseInput, emit);
+    const final = events[events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    expect(final.needsHost).toBe(true);
+    expect(mocks.recordUnansweredQuestion).toHaveBeenCalledTimes(1);
+  });
+
+  it("records a search-mode not-found answer", async () => {
+    mocks.env.OPENAI_API_KEY = "";
+    mocks.matchKnowledgeChunks.mockResolvedValue([]);
+    const { events, emit } = collect();
+    await askQuestion(baseInput, emit);
+    const final = events[events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    expect(final.needsHost).toBe(true);
+    expect(mocks.recordUnansweredQuestion).toHaveBeenCalledTimes(1);
+  });
+
+  it("records a property web fallback", async () => {
+    mocks.matchKnowledgeChunks.mockResolvedValue([]);
+    const { emit } = collect();
+    await askQuestion(baseInput, emit);
+    expect(mocks.streamWebAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ propertyFallback: true }),
+      expect.any(Function),
+    );
+    expect(mocks.recordUnansweredQuestion).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not record a local web fallback", async () => {
+    mocks.classifyQuestion.mockResolvedValue("local");
+    mocks.matchKnowledgeChunks.mockResolvedValue([]);
+    const { events, emit } = collect();
+    await askQuestion(baseInput, emit);
+    const final = events[events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    expect(final.needsHost).toBe(false);
+    expect(mocks.recordUnansweredQuestion).not.toHaveBeenCalled();
+  });
+
+  it("does not record a general web answer", async () => {
+    mocks.classifyQuestion.mockResolvedValue("general");
+    const { emit } = collect();
+    await askQuestion(baseInput, emit);
+    expect(mocks.recordUnansweredQuestion).not.toHaveBeenCalled();
+  });
+
+  it("does not record smalltalk, search results or a confident answer", async () => {
+    // Smalltalk.
+    mocks.isSmalltalk.mockReturnValue(true);
+    let { emit } = collect();
+    await askQuestion({ ...baseInput, question: "hi" }, emit);
+
+    // Search-mode results.
+    mocks.isSmalltalk.mockReturnValue(false);
+    mocks.env.OPENAI_API_KEY = "";
+    ({ emit } = collect());
+    await askQuestion(baseInput, emit);
+
+    // Confident AI answer (beforeEach's default stream).
+    mocks.env.OPENAI_API_KEY = "sk-test";
+    ({ emit } = collect());
+    await askQuestion(baseInput, emit);
+
+    expect(mocks.recordUnansweredQuestion).not.toHaveBeenCalled();
+  });
+
+  it("keeps the stream intact when recording fails", async () => {
+    mocks.recordUnansweredQuestion.mockRejectedValue(new Error("db down"));
+    const { events, emit } = collect();
+    await askQuestion(baseInput, emit);
+
+    const final = events[events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    // The default answer is confident, so use needs_host to escalate.
+    expect(final.needsHost).toBe(false);
+    expect(events.some((e) => e.type === "error")).toBe(false);
+
+    mocks.stream.mockReturnValue(
+      fakeStream([], {
+        answer: "Cited answer.",
+        citations: [1],
+        media: [],
+        confidence: 0.9,
+        needs_host: true,
+      }),
+    );
+    const second = collect();
+    await askQuestion(baseInput, second.emit);
+    const secondFinal = second.events[second.events.length - 1] as Extract<
+      AskEvent,
+      { type: "final" }
+    >;
+    expect(secondFinal.needsHost).toBe(true);
+    expect(second.events.some((e) => e.type === "error")).toBe(false);
+    expect(mocks.captureException).toHaveBeenCalled();
   });
 
   it("rejects a conversation id from another stay", async () => {

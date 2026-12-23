@@ -553,6 +553,17 @@
     "mediaLabel": "Photos and videos",
     "fromWeb": "From the web",
     "webDisclaimer": "This answer comes from the web, not from your host's guide.",
-    "smalltalk": "Hello! I'm happy to help with anything about your stay — just ask."
+    "smalltalk": "Hello! I'm happy to help with anything about your stay — just ask.",
+    "askHost": "Ask the host",
+    "askHostHint": "Your host can help with this.",
+    "comingSoon": "Coming soon"
+  },
+  "unanswered": {
+    "title": "Unanswered questions",
+    "linkWithCount": "Unanswered questions ({count})",
+    "empty": "No unanswered questions right now.",
+    "stay": "Stay: {checkIn} – {checkOut}",
+    "locale": "Language: {locale}",
+    "backToProperty": "Back to property"
   }
 }

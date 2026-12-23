@@ -553,6 +553,17 @@
     "mediaLabel": "Photos et vidéos",
     "fromWeb": "Depuis le web",
     "webDisclaimer": "Cette réponse provient du web, pas du guide de votre hôte.",
-    "smalltalk": "Bonjour ! Je réponds volontiers à vos questions sur votre séjour."
+    "smalltalk": "Bonjour ! Je réponds volontiers à vos questions sur votre séjour.",
+    "askHost": "Demander à l'hôte",
+    "askHostHint": "Votre hôte peut vous aider.",
+    "comingSoon": "Bientôt disponible"
+  },
+  "unanswered": {
+    "title": "Questions sans réponse",
+    "linkWithCount": "Questions sans réponse ({count})",
+    "empty": "Aucune question sans réponse pour le moment.",
+    "stay": "Séjour : {checkIn} – {checkOut}",
+    "locale": "Langue : {locale}",
+    "backToProperty": "Retour à la propriété"
   }
 }

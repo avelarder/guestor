@@ -553,6 +553,17 @@
     "mediaLabel": "Fotos e vídeos",
     "fromWeb": "Da web",
     "webDisclaimer": "Esta resposta vem da web, não do guia do seu anfitrião.",
-    "smalltalk": "Olá! Ajudo com qualquer dúvida sobre a sua estadia — é só perguntar."
+    "smalltalk": "Olá! Ajudo com qualquer dúvida sobre a sua estadia — é só perguntar.",
+    "askHost": "Perguntar ao anfitrião",
+    "askHostHint": "O seu anfitrião pode ajudar com isto.",
+    "comingSoon": "Em breve"
+  },
+  "unanswered": {
+    "title": "Perguntas sem resposta",
+    "linkWithCount": "Perguntas sem resposta ({count})",
+    "empty": "Não há perguntas sem resposta de momento.",
+    "stay": "Estadia: {checkIn} – {checkOut}",
+    "locale": "Idioma: {locale}",
+    "backToProperty": "Voltar à propriedade"
   }
 }

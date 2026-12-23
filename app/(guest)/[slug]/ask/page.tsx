@@ -77,6 +77,9 @@ async function AskContent({
           media: ta("mediaLabel"),
           fromWeb: ta("fromWeb"),
           webDisclaimer: ta("webDisclaimer"),
+          askHost: ta("askHost"),
+          askHostHint: ta("askHostHint"),
+          comingSoon: ta("comingSoon"),
         }}
       />
     </GuestShell>

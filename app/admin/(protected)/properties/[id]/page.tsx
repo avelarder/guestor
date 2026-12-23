@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { requireAdmin } from "@/lib/auth";
 import { countPendingReview } from "@/modules/media/repo";
+import { countOpenUnanswered } from "@/modules/unanswered/repo";
 import { getOwnProperty } from "@/modules/properties/repo";
 import { DeletePropertyDialog } from "@/modules/properties/ui/delete-property-dialog";
 import { PropertyForm } from "@/modules/properties/ui/property-form";
@@ -27,7 +28,9 @@ async function EditPropertyContent({
   const tKnowledge = await getTranslations("knowledge");
   const tStays = await getTranslations("stays");
   const tMedia = await getTranslations("media");
+  const tUnanswered = await getTranslations("unanswered");
   const pendingReview = await countPendingReview(property.id);
+  const openUnanswered = await countOpenUnanswered(property.id);
   const timeZones = Intl.supportedValuesOf("timeZone");
   if (!timeZones.includes(property.timezone)) {
     timeZones.push(property.timezone);
@@ -60,6 +63,12 @@ async function EditPropertyContent({
           className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
         >
           {tMedia("reviewLink", { count: pendingReview })}
+        </Link>
+        <Link
+          href={`/admin/properties/${property.id}/unanswered`}
+          className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+        >
+          {tUnanswered("linkWithCount", { count: openUnanswered })}
         </Link>
       </div>
       <PropertyForm property={property} timeZones={timeZones} />

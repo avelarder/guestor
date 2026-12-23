@@ -13,6 +13,7 @@ import type { Locale } from "@/modules/i18n/schema";
 import { buildGalleryItems } from "@/modules/media/service";
 import type { GalleryItem } from "@/modules/media/schema";
 import { getGuestSection } from "@/modules/sections/repo";
+import { recordUnansweredQuestion } from "@/modules/unanswered/service";
 
 import {
   extractPartialAnswer,
@@ -169,6 +170,26 @@ export async function askQuestion(
   });
   emit({ type: "start", conversationId: conversation.id });
 
+  // Escalated answers are logged for the host after the final event is
+  // out. Ids only in the log; a failure never emits an error event.
+  const recordUnanswered = async () => {
+    try {
+      await recordUnansweredQuestion({
+        propertyId: session.propertyId,
+        stayId: session.stayId,
+        question: input.question,
+        locale: input.locale,
+      });
+    } catch (error) {
+      logger.warn("unanswered record failed", {
+        propertyId: session.propertyId,
+        stayId: session.stayId,
+        error,
+      });
+      Sentry.captureException(error);
+    }
+  };
+
   const storeGuestMessage = () =>
     insertMessage({
       propertyId: session.propertyId,
@@ -290,6 +311,7 @@ export async function askQuestion(
         mode: "web",
       });
       logger.info("ask.total_ms", { ms: Date.now() - startedAt });
+      if (input_.needsHost) await recordUnanswered();
     } catch (error) {
       Sentry.captureException(error);
       emit({ type: "error", message: t("error") });
@@ -336,6 +358,7 @@ export async function askQuestion(
       mediaIds: [],
       confidence: 0,
     });
+    await recordUnanswered();
     return;
   }
 
@@ -493,14 +516,18 @@ export async function askQuestion(
     confidence: answer.confidence,
   });
 
+  // Low confidence escalates to the host even when the cited answer is
+  // kept (#22): the server owns the single flag the client renders.
+  const needsHost = answer.needs_host || answer.confidence < 0.6;
   emit({
     type: "final",
     answer: answer.answer,
     citations: finalCitations,
     media,
     confidence: answer.confidence,
-    needsHost: answer.needs_host,
+    needsHost,
     mode: "ai",
   });
   logger.info("ask.total_ms", { ms: Date.now() - startedAt });
+  if (needsHost) await recordUnanswered();
 }
